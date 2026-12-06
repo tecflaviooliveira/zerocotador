@@ -1,0 +1,2174 @@
+{
+  "models": {
+    "L110": {
+      "family": "L110",
+      "reported": "L110 Series"
+    },
+    "L111": {
+      "family": "L110",
+      "reported": "L110 Series"
+    },
+    "L120": {
+      "family": "L120",
+      "reported": "L120 Series"
+    },
+    "L1250": {
+      "family": "L12X",
+      "reported": "L1250 Series"
+    },
+    "L130": {
+      "family": "L130",
+      "reported": "L130 Series"
+    },
+    "L1300": {
+      "family": "L13X",
+      "reported": "L1300 Series"
+    },
+    "L1800": {
+      "family": "L18X",
+      "reported": "L1800 Series"
+    },
+    "L210": {
+      "family": "L210",
+      "reported": "L210 Series"
+    },
+    "L211": {
+      "family": "L210",
+      "reported": "L210 Series"
+    },
+    "L220": {
+      "family": "L220",
+      "reported": "L220 Series"
+    },
+    "L300": {
+      "family": "L110",
+      "reported": "L300 Series"
+    },
+    "L310": {
+      "family": "L310",
+      "reported": "L310 Series"
+    },
+    "L3110": {
+      "family": "L3AX",
+      "reported": "L3110 Series"
+    },
+    "L3150": {
+      "family": "L3FX",
+      "reported": "L3150 Series"
+    },
+    "L3210": {
+      "family": "L3200",
+      "reported": "L3210 Series"
+    },
+    "L3250": {
+      "family": "L3250",
+      "reported": "L3250 Series"
+    },
+    "L3251": {
+      "family": "L3250",
+      "reported": "L3250 Series"
+    },
+    "L3260": {
+      "family": "L3260",
+      "reported": "L3260 Series"
+    },
+    "L350": {
+      "family": "L210",
+      "reported": "L350 Series"
+    },
+    "L351": {
+      "family": "L210",
+      "reported": "L350 Series"
+    },
+    "L355": {
+      "family": "L355",
+      "reported": "L355 Series"
+    },
+    "L360": {
+      "family": "L360",
+      "reported": "L360 Series"
+    },
+    "L365": {
+      "family": "L365",
+      "reported": "L365 Series"
+    },
+    "L375": {
+      "family": "L375",
+      "reported": "L375 Series"
+    },
+    "L395": {
+      "family": "L395",
+      "reported": "L395 Series"
+    },
+    "L4160": {
+      "family": "L4FX",
+      "reported": "L4160 Series"
+    },
+    "L4260": {
+      "family": "L4260",
+      "reported": "L4260 Series"
+    },
+    "L455": {
+      "family": "L455",
+      "reported": "L455 Series"
+    },
+    "L475": {
+      "family": "L475",
+      "reported": "L475 Series"
+    },
+    "L550": {
+      "family": "L555",
+      "reported": "L550 Series"
+    },
+    "L551": {
+      "family": "L555",
+      "reported": "L550 Series"
+    },
+    "L555": {
+      "family": "L555",
+      "reported": "L555 Series"
+    },
+    "L565": {
+      "family": "L565",
+      "reported": "L565 Series"
+    },
+    "L655": {
+      "family": "L655",
+      "reported": "L655 Series"
+    },
+    "L800": {
+      "family": "L800",
+      "reported": "L800"
+    },
+    "L805": {
+      "family": "L805",
+      "reported": "L805 Series"
+    },
+    "L810": {
+      "family": "L810",
+      "reported": "L810 Series"
+    },
+    "L850": {
+      "family": "L850",
+      "reported": "L850 Series"
+    },
+    "M100": {
+      "family": "M100",
+      "reported": "M100 Series"
+    },
+    "M105": {
+      "family": "M100",
+      "reported": "M105 Series"
+    },
+    "M200": {
+      "family": "M200",
+      "reported": "M200 Series"
+    },
+    "M205": {
+      "family": "M200",
+      "reported": "M205 Series"
+    },
+    "T1100": {
+      "family": "T1100",
+      "reported": "Epson Stylus Office T1100"
+    },
+    "T20": {
+      "family": "T-26",
+      "reported": "Stylus T20"
+    },
+    "T21": {
+      "family": "T-27",
+      "reported": "Epson Stylus T21"
+    },
+    "T23": {
+      "family": "T-26",
+      "reported": "Stylus T23"
+    },
+    "T24": {
+      "family": "T-27",
+      "reported": "Epson Stylus T24"
+    },
+    "T26": {
+      "family": "T-26",
+      "reported": "Stylus T26"
+    },
+    "T27": {
+      "family": "T-27",
+      "reported": "Epson Stylus T27"
+    },
+    "T30": {
+      "family": "T-30",
+      "reported": "Stylus Office T30"
+    },
+    "TX220": {
+      "family": "TX220",
+      "reported": "Epson Stylus TX220"
+    }
+  },
+  "families": {
+    "L110": {
+      "read_key": [
+        65,
+        9
+      ],
+      "write_key": "Wakatobi",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            24,
+            25
+          ],
+          "extra": [
+            {
+              "address": 30,
+              "mask": 255,
+              "shift": 0,
+              "weight": 2250
+            }
+          ],
+          "max": 6500
+        }
+      ],
+      "waste_reset": {
+        "24": 0,
+        "25": 0,
+        "30": 0,
+        "28": 0,
+        "29": 0,
+        "46": 94
+      },
+      "page_counter": [
+        [
+          167,
+          166,
+          165,
+          164
+        ]
+      ],
+      "page_counter_label": "Total de páginas impressas"
+    },
+    "L120": {
+      "read_key": [
+        146,
+        3
+      ],
+      "write_key": "Rudbecia",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            24,
+            25
+          ],
+          "extra": [
+            {
+              "address": 30,
+              "mask": 255,
+              "shift": 0,
+              "weight": 250
+            }
+          ],
+          "max": 6207
+        }
+      ],
+      "waste_reset": {
+        "24": 0,
+        "25": 0,
+        "30": 0,
+        "28": 0,
+        "29": 0,
+        "46": 94
+      },
+      "page_counter": [
+        [
+          167,
+          166,
+          165,
+          164
+        ]
+      ],
+      "page_counter_label": "Total de páginas impressas"
+    },
+    "L12X": {
+      "read_key": [
+        74,
+        54
+      ],
+      "write_key": "Maribaya",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            48,
+            49
+          ],
+          "extra": [
+            {
+              "address": 47,
+              "mask": 15,
+              "shift": 0,
+              "weight": 254
+            }
+          ],
+          "max": 6346
+        },
+        {
+          "addresses": [
+            50,
+            51
+          ],
+          "extra": [
+            {
+              "address": 47,
+              "mask": 240,
+              "shift": 4,
+              "weight": 379
+            }
+          ],
+          "max": 3416
+        },
+        {
+          "addresses": [
+            252,
+            253
+          ],
+          "extra": [
+            {
+              "address": 254,
+              "mask": 255,
+              "shift": 0,
+              "weight": 90
+            }
+          ],
+          "max": 1300
+        }
+      ],
+      "waste_reset": {
+        "48": 0,
+        "49": 0,
+        "47": 0,
+        "52": 0,
+        "53": 0,
+        "54": 94,
+        "50": 0,
+        "51": 0,
+        "55": 94,
+        "28": 0,
+        "252": 0,
+        "253": 0,
+        "254": 0,
+        "255": 94
+      },
+      "waste_reset_close": [
+        {
+          "query": "0x100 $byte",
+          "var": "$byte : $byte 0xFE &",
+          "write": "0x100 $byte"
+        }
+      ],
+      "page_counter": [
+        [
+          788,
+          787,
+          786,
+          785
+        ],
+        [
+          792,
+          791,
+          790,
+          789
+        ],
+        [
+          776,
+          775,
+          774,
+          773
+        ]
+      ],
+      "page_counter_label": "Contadores de páginas"
+    },
+    "L130": {
+      "read_key": [
+        130,
+        2
+      ],
+      "write_key": "Gerbera*",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            24,
+            25
+          ],
+          "extra": [
+            {
+              "address": 30,
+              "mask": 255,
+              "shift": 0,
+              "weight": 250
+            }
+          ],
+          "max": 6207
+        }
+      ],
+      "waste_reset": {
+        "24": 0,
+        "25": 0,
+        "30": 0,
+        "28": 0,
+        "29": 0,
+        "46": 94
+      },
+      "page_counter": [],
+      "page_counter_label": "Páginas do alimentador traseiro"
+    },
+    "L13X": {
+      "read_key": [
+        50,
+        8
+      ],
+      "write_key": "KotaGede",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            38,
+            39
+          ],
+          "extra": [
+            {
+              "address": 88,
+              "mask": 255,
+              "shift": 0,
+              "weight": 473
+            }
+          ],
+          "max": 11809
+        }
+      ],
+      "waste_reset": {
+        "38": 0,
+        "39": 0,
+        "88": 0,
+        "36": 0,
+        "37": 0,
+        "90": 94
+      },
+      "page_counter": [
+        [
+          179,
+          178,
+          177,
+          176
+        ]
+      ],
+      "page_counter_label": "Total de páginas impressas"
+    },
+    "L18X": {
+      "read_key": [
+        81,
+        5
+      ],
+      "write_key": "KotaGede",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            28,
+            29
+          ],
+          "extra": [
+            {
+              "address": 76,
+              "mask": 255,
+              "shift": 0,
+              "weight": 499
+            }
+          ],
+          "max": 12476
+        },
+        {
+          "addresses": [
+            30,
+            31
+          ],
+          "extra": [
+            {
+              "address": 77,
+              "mask": 255,
+              "shift": 0,
+              "weight": 262
+            }
+          ],
+          "max": 6788
+        }
+      ],
+      "waste_reset": {
+        "28": 0,
+        "29": 0,
+        "76": 0,
+        "70": 0,
+        "71": 0,
+        "78": 94,
+        "30": 0,
+        "31": 0,
+        "77": 0,
+        "72": 0,
+        "73": 0,
+        "79": 94
+      },
+      "page_counter": [
+        [
+          203,
+          202,
+          201,
+          200
+        ]
+      ],
+      "page_counter_label": "Total de páginas impressas"
+    },
+    "L210": {
+      "read_key": [
+        65,
+        9
+      ],
+      "write_key": "Wakatobi",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            24,
+            25
+          ],
+          "extra": [
+            {
+              "address": 30,
+              "mask": 255,
+              "shift": 0,
+              "weight": 2250
+            }
+          ],
+          "max": 6500
+        }
+      ],
+      "waste_reset": {
+        "24": 0,
+        "25": 0,
+        "30": 0,
+        "28": 0,
+        "29": 0,
+        "46": 94
+      },
+      "page_counter": [
+        [
+          167,
+          166,
+          165,
+          164
+        ]
+      ],
+      "page_counter_label": "Total de páginas impressas"
+    },
+    "L220": {
+      "read_key": [
+        130,
+        2
+      ],
+      "write_key": "Gerbera*",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            24,
+            25
+          ],
+          "extra": [
+            {
+              "address": 30,
+              "mask": 255,
+              "shift": 0,
+              "weight": 250
+            }
+          ],
+          "max": 6207
+        }
+      ],
+      "waste_reset": {
+        "24": 0,
+        "25": 0,
+        "30": 0,
+        "28": 0,
+        "29": 0,
+        "46": 94
+      },
+      "page_counter": [],
+      "page_counter_label": "Páginas do alimentador traseiro"
+    },
+    "L310": {
+      "read_key": [
+        130,
+        2
+      ],
+      "write_key": "Gerbera*",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            24,
+            25
+          ],
+          "extra": [
+            {
+              "address": 30,
+              "mask": 255,
+              "shift": 0,
+              "weight": 250
+            }
+          ],
+          "max": 6207
+        }
+      ],
+      "waste_reset": {
+        "24": 0,
+        "25": 0,
+        "30": 0,
+        "28": 0,
+        "29": 0,
+        "46": 94
+      },
+      "page_counter": [],
+      "page_counter_label": "Páginas do alimentador traseiro"
+    },
+    "L3AX": {
+      "read_key": [
+        151,
+        7
+      ],
+      "write_key": "Maribaya",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            48,
+            49
+          ],
+          "extra": [
+            {
+              "address": 47,
+              "mask": 15,
+              "shift": 0,
+              "weight": 254
+            }
+          ],
+          "max": 6346
+        },
+        {
+          "addresses": [
+            50,
+            51
+          ],
+          "extra": [
+            {
+              "address": 47,
+              "mask": 240,
+              "shift": 4,
+              "weight": 379
+            }
+          ],
+          "max": 3416
+        }
+      ],
+      "waste_reset": {
+        "48": 0,
+        "49": 0,
+        "47": 0,
+        "52": 0,
+        "53": 0,
+        "54": 94,
+        "50": 0,
+        "51": 0,
+        "55": 94,
+        "28": 0
+      },
+      "page_counter": [
+        [
+          788,
+          787,
+          786,
+          785
+        ],
+        [
+          792,
+          791,
+          790,
+          789
+        ],
+        [
+          776,
+          775,
+          774,
+          773
+        ]
+      ],
+      "page_counter_label": "Contadores de páginas"
+    },
+    "L3FX": {
+      "read_key": [
+        151,
+        7
+      ],
+      "write_key": "Maribaya",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            48,
+            49
+          ],
+          "extra": [
+            {
+              "address": 47,
+              "mask": 15,
+              "shift": 0,
+              "weight": 254
+            }
+          ],
+          "max": 6346
+        },
+        {
+          "addresses": [
+            50,
+            51
+          ],
+          "extra": [
+            {
+              "address": 47,
+              "mask": 240,
+              "shift": 4,
+              "weight": 379
+            }
+          ],
+          "max": 3416
+        }
+      ],
+      "waste_reset": {
+        "48": 0,
+        "49": 0,
+        "47": 0,
+        "52": 0,
+        "53": 0,
+        "54": 94,
+        "50": 0,
+        "51": 0,
+        "55": 94,
+        "28": 0
+      },
+      "page_counter": [
+        [
+          788,
+          787,
+          786,
+          785
+        ],
+        [
+          792,
+          791,
+          790,
+          789
+        ],
+        [
+          776,
+          775,
+          774,
+          773
+        ]
+      ],
+      "page_counter_label": "Contadores de páginas"
+    },
+    "L3200": {
+      "read_key": [
+        74,
+        54
+      ],
+      "write_key": "Maribaya",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            48,
+            49
+          ],
+          "extra": [
+            {
+              "address": 47,
+              "mask": 15,
+              "shift": 0,
+              "weight": 254
+            }
+          ],
+          "max": 6346
+        },
+        {
+          "addresses": [
+            50,
+            51
+          ],
+          "extra": [
+            {
+              "address": 47,
+              "mask": 240,
+              "shift": 4,
+              "weight": 379
+            }
+          ],
+          "max": 3416
+        },
+        {
+          "addresses": [
+            252,
+            253
+          ],
+          "extra": [
+            {
+              "address": 254,
+              "mask": 255,
+              "shift": 0,
+              "weight": 90
+            }
+          ],
+          "max": 1300
+        }
+      ],
+      "waste_reset": {
+        "48": 0,
+        "49": 0,
+        "47": 0,
+        "52": 0,
+        "53": 0,
+        "54": 94,
+        "50": 0,
+        "51": 0,
+        "55": 94,
+        "28": 0,
+        "252": 0,
+        "253": 0,
+        "254": 0,
+        "255": 94
+      },
+      "waste_reset_close": [
+        {
+          "query": "0x100 $byte",
+          "var": "$byte : $byte 0xFE &",
+          "write": "0x100 $byte"
+        }
+      ],
+      "page_counter": [
+        [
+          788,
+          787,
+          786,
+          785
+        ],
+        [
+          792,
+          791,
+          790,
+          789
+        ],
+        [
+          776,
+          775,
+          774,
+          773
+        ]
+      ],
+      "page_counter_label": "Contadores de páginas"
+    },
+    "L3250": {
+      "read_key": [
+        74,
+        54
+      ],
+      "write_key": "Maribaya",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            48,
+            49
+          ],
+          "extra": [
+            {
+              "address": 47,
+              "mask": 15,
+              "shift": 0,
+              "weight": 254
+            }
+          ],
+          "max": 6346
+        },
+        {
+          "addresses": [
+            50,
+            51
+          ],
+          "extra": [
+            {
+              "address": 47,
+              "mask": 240,
+              "shift": 4,
+              "weight": 379
+            }
+          ],
+          "max": 3416
+        },
+        {
+          "addresses": [
+            252,
+            253
+          ],
+          "extra": [
+            {
+              "address": 254,
+              "mask": 255,
+              "shift": 0,
+              "weight": 90
+            }
+          ],
+          "max": 1300
+        }
+      ],
+      "waste_reset": {
+        "48": 0,
+        "49": 0,
+        "47": 0,
+        "52": 0,
+        "53": 0,
+        "54": 94,
+        "50": 0,
+        "51": 0,
+        "55": 94,
+        "28": 0,
+        "252": 0,
+        "253": 0,
+        "254": 0,
+        "255": 94
+      },
+      "waste_reset_close": [
+        {
+          "query": "0x100 $byte",
+          "var": "$byte : $byte 0xFE &",
+          "write": "0x100 $byte"
+        }
+      ],
+      "page_counter": [
+        [
+          788,
+          787,
+          786,
+          785
+        ],
+        [
+          792,
+          791,
+          790,
+          789
+        ],
+        [
+          776,
+          775,
+          774,
+          773
+        ]
+      ],
+      "page_counter_label": "Contadores de páginas"
+    },
+    "L3260": {
+      "read_key": [
+        74,
+        54
+      ],
+      "write_key": "Maribaya",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            48,
+            49
+          ],
+          "extra": [
+            {
+              "address": 47,
+              "mask": 15,
+              "shift": 0,
+              "weight": 254
+            }
+          ],
+          "max": 6346
+        },
+        {
+          "addresses": [
+            50,
+            51
+          ],
+          "extra": [
+            {
+              "address": 47,
+              "mask": 240,
+              "shift": 4,
+              "weight": 379
+            }
+          ],
+          "max": 3416
+        },
+        {
+          "addresses": [
+            252,
+            253
+          ],
+          "extra": [
+            {
+              "address": 254,
+              "mask": 255,
+              "shift": 0,
+              "weight": 90
+            }
+          ],
+          "max": 1300
+        }
+      ],
+      "waste_reset": {
+        "48": 0,
+        "49": 0,
+        "47": 0,
+        "52": 0,
+        "53": 0,
+        "54": 94,
+        "50": 0,
+        "51": 0,
+        "55": 94,
+        "28": 0,
+        "252": 0,
+        "253": 0,
+        "254": 0,
+        "255": 94
+      },
+      "waste_reset_close": [
+        {
+          "query": "0x100 $byte",
+          "var": "$byte : $byte 0xFE &",
+          "write": "0x100 $byte"
+        }
+      ],
+      "page_counter": [
+        [
+          788,
+          787,
+          786,
+          785
+        ],
+        [
+          792,
+          791,
+          790,
+          789
+        ],
+        [
+          776,
+          775,
+          774,
+          773
+        ]
+      ],
+      "page_counter_label": "Contadores de páginas"
+    },
+    "L355": {
+      "read_key": [
+        65,
+        9
+      ],
+      "write_key": "Wakatobi",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            24,
+            25
+          ],
+          "extra": [
+            {
+              "address": 30,
+              "mask": 255,
+              "shift": 0,
+              "weight": 2250
+            }
+          ],
+          "max": 6500
+        }
+      ],
+      "waste_reset": {
+        "24": 0,
+        "25": 0,
+        "30": 0,
+        "28": 0,
+        "29": 0,
+        "46": 94
+      },
+      "page_counter": [
+        [
+          167,
+          166,
+          165,
+          164
+        ]
+      ],
+      "page_counter_label": "Total de páginas impressas"
+    },
+    "L360": {
+      "read_key": [
+        130,
+        2
+      ],
+      "write_key": "Gerbera*",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            24,
+            25
+          ],
+          "extra": [
+            {
+              "address": 30,
+              "mask": 255,
+              "shift": 0,
+              "weight": 250
+            }
+          ],
+          "max": 6207
+        }
+      ],
+      "waste_reset": {
+        "24": 0,
+        "25": 0,
+        "30": 0,
+        "28": 0,
+        "29": 0,
+        "46": 94
+      },
+      "page_counter": [],
+      "page_counter_label": "Páginas do alimentador traseiro"
+    },
+    "L365": {
+      "read_key": [
+        130,
+        2
+      ],
+      "write_key": "Gerbera*",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            24,
+            25
+          ],
+          "extra": [
+            {
+              "address": 30,
+              "mask": 255,
+              "shift": 0,
+              "weight": 250
+            }
+          ],
+          "max": 6207
+        }
+      ],
+      "waste_reset": {
+        "24": 0,
+        "25": 0,
+        "30": 0,
+        "28": 0,
+        "29": 0,
+        "46": 94
+      },
+      "page_counter": [],
+      "page_counter_label": "Páginas do alimentador traseiro"
+    },
+    "L375": {
+      "read_key": [
+        68,
+        1
+      ],
+      "write_key": "Gerbera*",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            24,
+            25
+          ],
+          "extra": [
+            {
+              "address": 30,
+              "mask": 255,
+              "shift": 0,
+              "weight": 250
+            }
+          ],
+          "max": 6207
+        }
+      ],
+      "waste_reset": {
+        "24": 0,
+        "25": 0,
+        "30": 0,
+        "28": 0,
+        "29": 0,
+        "46": 94
+      },
+      "page_counter": [],
+      "page_counter_label": "Páginas do alimentador traseiro"
+    },
+    "L395": {
+      "read_key": [
+        16,
+        8
+      ],
+      "write_key": "Sinabung",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            24,
+            25
+          ],
+          "extra": [
+            {
+              "address": 30,
+              "mask": 255,
+              "shift": 0,
+              "weight": 250
+            }
+          ],
+          "max": 6207
+        }
+      ],
+      "waste_reset": {
+        "24": 0,
+        "25": 0,
+        "30": 0,
+        "28": 0,
+        "29": 0,
+        "46": 94
+      },
+      "page_counter": [
+        [
+          167,
+          166,
+          165,
+          164
+        ]
+      ],
+      "page_counter_label": "Total de páginas impressas"
+    },
+    "L4FX": {
+      "read_key": [
+        73,
+        8
+      ],
+      "write_key": "Arantifo",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            48,
+            49
+          ],
+          "extra": [
+            {
+              "address": 47,
+              "mask": 15,
+              "shift": 0,
+              "weight": 437
+            }
+          ],
+          "max": 10913
+        },
+        {
+          "addresses": [
+            50,
+            51
+          ],
+          "extra": [
+            {
+              "address": 47,
+              "mask": 240,
+              "shift": 4,
+              "weight": 182
+            }
+          ],
+          "max": 1631
+        }
+      ],
+      "waste_reset": {
+        "48": 0,
+        "49": 0,
+        "47": 0,
+        "52": 0,
+        "53": 0,
+        "54": 94,
+        "50": 0,
+        "51": 0,
+        "55": 94,
+        "28": 0
+      },
+      "page_counter": [
+        [
+          755,
+          754,
+          753,
+          752
+        ]
+      ],
+      "page_counter_label": "Páginas do alimentador traseiro"
+    },
+    "L4260": {
+      "read_key": [
+        74,
+        54
+      ],
+      "write_key": "Arantifo",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            48,
+            49
+          ],
+          "extra": [
+            {
+              "address": 47,
+              "mask": 15,
+              "shift": 0,
+              "weight": 437
+            }
+          ],
+          "max": 10913
+        },
+        {
+          "addresses": [
+            50,
+            51
+          ],
+          "extra": [
+            {
+              "address": 47,
+              "mask": 240,
+              "shift": 4,
+              "weight": 182
+            }
+          ],
+          "max": 1631
+        },
+        {
+          "addresses": [
+            252,
+            253
+          ],
+          "extra": [
+            {
+              "address": 254,
+              "mask": 255,
+              "shift": 0,
+              "weight": 100
+            }
+          ],
+          "max": 1530
+        }
+      ],
+      "waste_reset": {
+        "48": 0,
+        "49": 0,
+        "47": 0,
+        "52": 0,
+        "53": 0,
+        "54": 94,
+        "50": 0,
+        "51": 0,
+        "55": 94,
+        "28": 0,
+        "252": 0,
+        "253": 0,
+        "254": 0,
+        "255": 94
+      },
+      "waste_reset_close": [
+        {
+          "query": "0x100 $byte",
+          "var": "$byte : $byte 0xFE &",
+          "write": "0x100 $byte"
+        }
+      ],
+      "page_counter": [],
+      "page_counter_label": "Páginas do alimentador traseiro"
+    },
+    "L455": {
+      "read_key": [
+        105,
+        1
+      ],
+      "write_key": "Gazania*",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            24,
+            25
+          ],
+          "extra": [
+            {
+              "address": 30,
+              "mask": 255,
+              "shift": 0,
+              "weight": 250
+            }
+          ],
+          "max": 6207
+        }
+      ],
+      "waste_reset": {
+        "24": 0,
+        "25": 0,
+        "30": 0,
+        "28": 0,
+        "29": 0,
+        "46": 94
+      },
+      "page_counter": [],
+      "page_counter_label": "Páginas do alimentador traseiro"
+    },
+    "L475": {
+      "read_key": [
+        68,
+        1
+      ],
+      "write_key": "Gazania*",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            24,
+            25
+          ],
+          "extra": [
+            {
+              "address": 30,
+              "mask": 255,
+              "shift": 0,
+              "weight": 250
+            }
+          ],
+          "max": 6207
+        }
+      ],
+      "waste_reset": {
+        "24": 0,
+        "25": 0,
+        "30": 0,
+        "28": 0,
+        "29": 0,
+        "46": 94
+      },
+      "page_counter": [],
+      "page_counter_label": "Páginas do alimentador traseiro"
+    },
+    "L555": {
+      "read_key": [
+        65,
+        9
+      ],
+      "write_key": "Wakatobi",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            24,
+            25
+          ],
+          "extra": [
+            {
+              "address": 30,
+              "mask": 255,
+              "shift": 0,
+              "weight": 2250
+            }
+          ],
+          "max": 6500
+        }
+      ],
+      "waste_reset": {
+        "24": 0,
+        "25": 0,
+        "30": 0,
+        "28": 0,
+        "29": 0,
+        "46": 94
+      },
+      "page_counter": [
+        [
+          167,
+          166,
+          165,
+          164
+        ]
+      ],
+      "page_counter_label": "Total de páginas impressas"
+    },
+    "L565": {
+      "read_key": [
+        130,
+        2
+      ],
+      "write_key": "Gerbera*",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            24,
+            25
+          ],
+          "extra": [
+            {
+              "address": 30,
+              "mask": 255,
+              "shift": 0,
+              "weight": 600
+            }
+          ],
+          "max": 14707
+        }
+      ],
+      "waste_reset": {
+        "24": 0,
+        "25": 0,
+        "30": 0,
+        "28": 0,
+        "29": 0,
+        "46": 94
+      },
+      "page_counter": [],
+      "page_counter_label": "Páginas do alimentador traseiro"
+    },
+    "L655": {
+      "read_key": [
+        105,
+        0
+      ],
+      "write_key": "GadoGado",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            48,
+            49
+          ],
+          "extra": [
+            {
+              "address": 54,
+              "mask": 255,
+              "shift": 0,
+              "weight": 749
+            }
+          ],
+          "max": 19174
+        }
+      ],
+      "waste_reset": {
+        "48": 0,
+        "49": 0,
+        "53": 0,
+        "54": 0,
+        "52": 0,
+        "62": 94
+      },
+      "page_counter": [],
+      "page_counter_label": "Páginas do alimentador traseiro"
+    },
+    "L800": {
+      "read_key": [
+        150,
+        5
+      ],
+      "write_key": "sunflowe",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            28,
+            29
+          ],
+          "max": 17650
+        },
+        {
+          "addresses": [
+            30,
+            31
+          ],
+          "max": 49200
+        }
+      ],
+      "waste_reset": {
+        "32": 0,
+        "33": 0,
+        "46": 0,
+        "47": 0,
+        "48": 0,
+        "49": 0,
+        "28": 0,
+        "29": 0,
+        "30": 0,
+        "31": 0
+      },
+      "page_counter": [
+        [
+          201,
+          200,
+          199,
+          198
+        ]
+      ],
+      "page_counter_label": "Total de páginas impressas"
+    },
+    "L805": {
+      "read_key": [
+        67,
+        1
+      ],
+      "write_key": "Mentawai",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            28,
+            29
+          ],
+          "extra": [
+            {
+              "address": 258,
+              "mask": 15,
+              "shift": 0,
+              "weight": 703
+            }
+          ],
+          "max": 17572
+        },
+        {
+          "addresses": [
+            30,
+            31
+          ],
+          "extra": [
+            {
+              "address": 259,
+              "mask": 15,
+              "shift": 0,
+              "weight": 1900
+            }
+          ],
+          "max": 47300
+        }
+      ],
+      "waste_reset": {
+        "28": 0,
+        "29": 0,
+        "258": 0,
+        "32": 0,
+        "260": 94,
+        "30": 0,
+        "31": 0,
+        "259": 0,
+        "33": 0,
+        "261": 94
+      },
+      "page_counter": [],
+      "page_counter_label": "Páginas do alimentador traseiro"
+    },
+    "L810": {
+      "read_key": [
+        99,
+        1
+      ],
+      "write_key": "B.ermani",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            28,
+            29
+          ],
+          "extra": [
+            {
+              "address": 77,
+              "mask": 15,
+              "shift": 0,
+              "weight": 675
+            }
+          ],
+          "max": 16350
+        },
+        {
+          "addresses": [
+            30,
+            31
+          ],
+          "extra": [
+            {
+              "address": 77,
+              "mask": 240,
+              "shift": 4,
+              "weight": 1900
+            }
+          ],
+          "max": 47300
+        }
+      ],
+      "waste_reset": {
+        "28": 0,
+        "29": 0,
+        "77": 0,
+        "78": 94,
+        "30": 0,
+        "31": 0,
+        "79": 94,
+        "32": 0,
+        "33": 0
+      },
+      "page_counter": [],
+      "page_counter_label": "Páginas do alimentador traseiro"
+    },
+    "L850": {
+      "read_key": [
+        99,
+        1
+      ],
+      "write_key": "B.ermani",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            28,
+            29
+          ],
+          "extra": [
+            {
+              "address": 77,
+              "mask": 15,
+              "shift": 0,
+              "weight": 675
+            }
+          ],
+          "max": 16350
+        },
+        {
+          "addresses": [
+            30,
+            31
+          ],
+          "extra": [
+            {
+              "address": 77,
+              "mask": 240,
+              "shift": 4,
+              "weight": 1900
+            }
+          ],
+          "max": 47300
+        }
+      ],
+      "waste_reset": {
+        "28": 0,
+        "29": 0,
+        "77": 0,
+        "78": 94,
+        "30": 0,
+        "31": 0,
+        "79": 94,
+        "32": 0,
+        "33": 0
+      },
+      "page_counter": [],
+      "page_counter_label": "Páginas do alimentador traseiro"
+    },
+    "M100": {
+      "read_key": [
+        65,
+        9
+      ],
+      "write_key": "Wakatobi",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            24,
+            25
+          ],
+          "extra": [
+            {
+              "address": 30,
+              "mask": 255,
+              "shift": 0,
+              "weight": 600
+            }
+          ],
+          "max": 14750
+        }
+      ],
+      "waste_reset": {
+        "24": 0,
+        "25": 0,
+        "30": 0,
+        "28": 0,
+        "29": 0,
+        "46": 94
+      },
+      "page_counter": [
+        [
+          167,
+          166,
+          165,
+          164
+        ]
+      ],
+      "page_counter_label": "Total de páginas impressas"
+    },
+    "M200": {
+      "read_key": [
+        65,
+        9
+      ],
+      "write_key": "Wakatobi",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            24,
+            25
+          ],
+          "extra": [
+            {
+              "address": 30,
+              "mask": 255,
+              "shift": 0,
+              "weight": 2250
+            }
+          ],
+          "max": 6500
+        }
+      ],
+      "waste_reset": {
+        "24": 0,
+        "25": 0,
+        "30": 0,
+        "28": 0,
+        "29": 0,
+        "46": 94
+      },
+      "page_counter": [
+        [
+          167,
+          166,
+          165,
+          164
+        ]
+      ],
+      "page_counter_label": "Total de páginas impressas"
+    },
+    "T1100": {
+      "read_key": [
+        6,
+        42
+      ],
+      "write_key": "Ltq`Ltq`",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            38,
+            39
+          ],
+          "max": 12300
+        },
+        {
+          "addresses": [
+            40,
+            41
+          ],
+          "max": 8900
+        }
+      ],
+      "waste_reset": {
+        "36": 0,
+        "37": 0,
+        "38": 0,
+        "39": 0,
+        "40": 0,
+        "41": 0,
+        "58": 0,
+        "59": 0,
+        "84": 0,
+        "85": 0,
+        "360": 0,
+        "361": 0,
+        "2": 0
+      },
+      "page_counter": [
+        [
+          179,
+          178,
+          177,
+          176
+        ]
+      ],
+      "page_counter_label": "Total de páginas impressas"
+    },
+    "T-26": {
+      "read_key": [
+        80,
+        4
+      ],
+      "write_key": "MAkakura",
+      "readlen": 1,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            13,
+            12
+          ],
+          "max": 7800,
+          "min": 500
+        },
+        {
+          "addresses": [
+            23,
+            22
+          ],
+          "max": 38900,
+          "min": 0
+        }
+      ],
+      "waste_reset": {
+        "6": 0,
+        "7": 0,
+        "10": 0,
+        "11": 0,
+        "52": 4,
+        "53": 87,
+        "54": 0,
+        "55": 0,
+        "22": 0,
+        "23": 0,
+        "12": 1,
+        "13": 244
+      },
+      "page_counter": [
+        [
+          154,
+          155,
+          156,
+          157
+        ]
+      ],
+      "page_counter_label": "Total de páginas impressas"
+    },
+    "T-27": {
+      "read_key": [
+        134,
+        8
+      ],
+      "write_key": "Odtfdns1",
+      "readlen": 1,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            13,
+            12
+          ],
+          "max": 7800,
+          "min": 500
+        },
+        {
+          "addresses": [
+            23,
+            22
+          ],
+          "max": 38900,
+          "min": 0
+        }
+      ],
+      "waste_reset": {
+        "13": 244,
+        "12": 1,
+        "55": 0,
+        "54": 0,
+        "7": 0,
+        "6": 0,
+        "11": 0,
+        "10": 0,
+        "23": 0,
+        "22": 0,
+        "53": 87,
+        "52": 4
+      },
+      "page_counter": [
+        [
+          154,
+          155,
+          156,
+          157
+        ]
+      ],
+      "page_counter_label": "Total de páginas impressas"
+    },
+    "T-30": {
+      "read_key": [
+        73,
+        6
+      ],
+      "write_key": "ShigaKgn",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            24,
+            25
+          ],
+          "max": 13500,
+          "min": 2000
+        },
+        {
+          "addresses": [
+            26,
+            27
+          ],
+          "max": 17000,
+          "min": 0
+        }
+      ],
+      "waste_reset": {
+        "28": 92,
+        "29": 17,
+        "46": 0,
+        "47": 0,
+        "48": 0,
+        "49": 0,
+        "50": 0,
+        "51": 0,
+        "52": 0,
+        "53": 0,
+        "24": 208,
+        "25": 7,
+        "26": 0,
+        "27": 0
+      },
+      "page_counter": [
+        [
+          167,
+          166,
+          165,
+          164
+        ]
+      ],
+      "page_counter_label": "Total de páginas impressas"
+    },
+    "TX220": {
+      "read_key": [
+        117,
+        1
+      ],
+      "write_key": "TANaHLoT",
+      "readlen": 2,
+      "sendlen": 2,
+      "waste_counters": [
+        {
+          "addresses": [
+            25,
+            24
+          ],
+          "max": 8550,
+          "min": 2300
+        },
+        {
+          "addresses": [
+            27,
+            26
+          ],
+          "max": 17000,
+          "min": 4000
+        }
+      ],
+      "waste_reset": {
+        "24": 8,
+        "25": 252,
+        "26": 15,
+        "27": 160,
+        "28": 19,
+        "29": 247,
+        "46": 0,
+        "47": 0,
+        "48": 0,
+        "49": 0,
+        "50": 0,
+        "51": 0,
+        "52": 0,
+        "53": 0
+      },
+      "page_counter": [
+        [
+          164,
+          165,
+          166,
+          167
+        ]
+      ],
+      "page_counter_label": "Total de páginas impressas"
+    }
+  }
+}

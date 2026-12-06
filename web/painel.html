@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Painel local de manutenção dos contadores de almofadas Epson via USB.">
+  <meta name="epson-mode" content="local">
+  <title>Epson Reset Local</title>
+  <link rel="stylesheet" href="./app.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell top-inner">
+      <a class="brand" href="./" aria-label="Epson Reset Local, início">
+        <span class="brand-mark" aria-hidden="true">↻</span>
+        <span>Epson Reset Local</span>
+      </a>
+      <a class="nav-link" href="#compatibilidade">Modelos compatíveis</a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <h1 id="title">Manutenção Epson</h1>
+        <p>Leia a EEPROM e zere os contadores das almofadas de tinta pela USB.</p>
+      </div>
+      <div class="connection">
+        <span class="usb-icon" aria-hidden="true"><span></span></span>
+        <div>
+          <strong>Conexão USB</strong>
+          <span class="connection-status" id="connection">Verificando serviço local</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="bridge-guide" id="bridge-guide" hidden>
+      <div>
+        <h2>Conector Epson para Windows</h2>
+        <p>Abra <strong>Iniciar-Conector.cmd</strong>, informe o endereço deste painel e clique em <strong>Buscar USB</strong>.</p>
+      </div>
+      <a class="button secondary" href="./Conector-Epson-Windows.zip" download>Baixar conector</a>
+    </aside>
+
+    <section class="workbench" aria-label="Painel de manutenção">
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Impressora</h2>
+            <p>Selecione a impressora conectada por cabo USB.</p>
+          </div>
+          <button type="button" class="button secondary" id="scan" disabled>Buscar USB</button>
+        </div>
+        <div class="empty" id="device-empty">
+          <span class="printer-icon" aria-hidden="true"></span>
+          <strong id="device-title">Buscando impressoras</strong>
+          <p id="device-help">O Windows está verificando os dispositivos conectados.</p>
+        </div>
+        <label class="select-area" id="device-picker" hidden>
+          Dispositivo detectado
+          <span class="select-wrap"><select id="devices"></select></span>
+        </label>
+        <div class="panel-actions">
+          <span class="device-model" id="device-model" hidden></span>
+          <button type="button" class="button primary" id="read" disabled>Ler contadores</button>
+        </div>
+      </article>
+
+      <article class="panel counters" aria-labelledby="counters-title">
+        <div class="panel-header">
+          <div>
+            <h2 id="counters-title">Contadores</h2>
+            <p>Dados lidos diretamente da impressora.</p>
+          </div>
+        </div>
+        <div class="counter-empty" id="counter-empty">
+          <strong>Leitura pendente</strong>
+          <p>Leia a EEPROM para ver o uso das almofadas e a contagem de páginas disponível.</p>
+        </div>
+        <div id="reading" hidden>
+          <div id="pad-data" class="pad-data"></div>
+          <div class="pages-row">
+            <span id="pages-label">Total de páginas impressas</span>
+            <strong id="pages-value"></strong>
+          </div>
+        </div>
+        <div class="panel-actions">
+          <button type="button" class="button danger" id="reset" disabled>Resetar almofadas</button>
+        </div>
+      </article>
+    </section>
+
+    <div class="feedback" id="feedback" role="status" hidden></div>
+    <div class="maintenance-note">
+      <span class="note-icon" aria-hidden="true">i</span>
+      <p><strong>Faça a manutenção física antes do reset.</strong> Substitua ou faça a manutenção das almofadas. O reset grava os contadores e salva um backup local da EEPROM.</p>
+    </div>
+
+    <details class="compatibility" id="compatibilidade">
+      <summary>
+        <span>Modelos com perfil de manutenção <small id="model-count"></small></span>
+      </summary>
+      <p>A compatibilidade é conferida pelo modelo que a impressora informa via USB.</p>
+      <ul id="model-list" class="model-list"><!-- lista-modelos --></ul>
+    </details>
+  </main>
+
+  <footer class="shell footer"><span>Epson Reset Local</span><span>Windows · USBPRINT</span></footer>
+
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <form id="confirm-form">
+      <h2 id="confirm-title">Resetar contadores das almofadas</h2>
+      <p>Impressora <strong id="confirm-model"></strong>. Aguarde a verificação antes de desligá-la.</p>
+      <label class="check">
+        <input id="maintenance-done" type="checkbox" required>
+        <span>Confirmo que fiz a manutenção ou a substituição das almofadas.</span>
+      </label>
+      <div class="dialog-actions">
+        <button class="button secondary" type="button" id="cancel">Cancelar</button>
+        <button class="button danger" type="submit" id="apply" disabled>Confirmar reset</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
