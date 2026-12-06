@@ -6,7 +6,8 @@ header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header('Referrer-Policy: no-referrer');
-header("Content-Security-Policy: default-src 'self'; connect-src 'self' http://127.0.0.1:8766; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+header('Permissions-Policy: usb=(self)');
+header("Content-Security-Policy: default-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
 
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
     header('Allow: GET, HEAD');
@@ -15,19 +16,35 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
 }
 
 $catalog = __DIR__ . '/modelos.json';
+if (!is_readable($catalog)) {
+    $catalog = dirname(__DIR__) . '/models.json';
+}
 $template = __DIR__ . '/painel.html';
-if (!is_readable($template)) {
+if (!is_readable($template) || !is_readable($catalog)) {
     http_response_code(500);
-    exit('O arquivo painel.html está ausente.');
+    exit('O pacote do painel está incompleto.');
 }
 
-$names = [];
-if (is_readable($catalog)) {
-    $names = json_decode(file_get_contents($catalog), true) ?? [];
-} elseif (is_readable(dirname(__DIR__) . '/models.json')) {
-    $profiles = json_decode(file_get_contents(dirname(__DIR__) . '/models.json'), true) ?? [];
-    $names = array_keys($profiles['models'] ?? []);
+$profiles = json_decode(file_get_contents($catalog), true, flags: JSON_THROW_ON_ERROR);
+if (!isset($profiles['models'], $profiles['families'])) {
+    http_response_code(500);
+    exit('Atualize todos os arquivos do pacote do painel.');
 }
+if (($_GET['dados'] ?? '') === 'webusb') {
+    header('Content-Type: application/json; charset=utf-8');
+    foreach ($profiles['families'] as &$family) {
+        // Explicit pairs preserve the model's EEPROM write order in JavaScript.
+        $family['waste_reset'] = array_map(
+            static fn ($address, $value) => [(int)$address, $value],
+            array_keys($family['waste_reset']),
+            array_values($family['waste_reset'])
+        );
+    }
+    unset($family);
+    echo json_encode($profiles, JSON_THROW_ON_ERROR);
+    exit;
+}
+$names = array_keys($profiles['models']);
 natsort($names);
 $items = '';
 foreach ($names as $name) {
@@ -37,7 +54,13 @@ foreach ($names as $name) {
 echo strtr(file_get_contents($template), [
     'Epson Reset Local' => 'Epson Reset Online',
     'Painel local de manutenção' => 'Painel online de manutenção',
-    'name="epson-mode" content="local"' => 'name="epson-mode" content="online"',
+    'name="epson-mode" content="local"' => 'name="epson-mode" content="webusb"',
+    'src="./app.js"' => 'src="./app.js?v=webusb"',
+    'href="./app.css"' => 'href="./app.css?v=webusb"',
+    'Verificando serviço local' => 'Aguardando impressora',
+    'Buscar USB' => 'Conectar USB',
+    'Windows · USBPRINT' => 'USB pelo navegador',
+    ' O reset grava os contadores e salva um backup local da EEPROM.' => '',
     '<small id="model-count"></small>' => '<small id="model-count">(' . count($names) . ')</small>',
     '<!-- lista-modelos -->' => $items,
 ]);

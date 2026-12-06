@@ -82,10 +82,6 @@ button, a, select, summary, input { -webkit-tap-highlight-color: transparent; }
 .button:disabled { background: #e7edf4; color: #526277; border-color: transparent; cursor: not-allowed; }
 .button.secondary:disabled { background: #f1f5f9; color: #526277; border-color: #d9e3ee; }
 .device-model { font-weight: 650; color: #174781; }
-.bridge-guide { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 20px; padding: 17px 20px; background: #fff; border: 1px solid var(--line); border-radius: 11px; }
-.bridge-guide h2 { margin: 0; font-size: 1.05rem; }
-.bridge-guide p { margin: 5px 0 0; color: var(--muted); line-height: 1.5; }
-.bridge-guide a { align-content: center; text-decoration: none; }
 .select-area { display: block; font-size: .9rem; font-weight: 650; min-height: 153px; align-content: center; }
 .select-wrap { position: relative; display: block; margin-top: 9px; }
 .select-wrap::after { content: ""; width: 8px; height: 8px; border-bottom: 2px solid; border-right: 2px solid; transform: rotate(45deg); position: absolute; right: 16px; top: 17px; pointer-events: none; }
@@ -129,7 +125,6 @@ dialog::backdrop { background: #0d2238ae; }
   .hero { margin-top: 22px; flex-direction: column; align-items: start; padding: 27px; gap: 21px; }
   .workbench { grid-template-columns: 1fr; gap: 15px; }
   .panel { padding: 19px; min-height: 0; }
-  .bridge-guide { flex-wrap: wrap; }
 }
 
 @media (max-width: 385px) {

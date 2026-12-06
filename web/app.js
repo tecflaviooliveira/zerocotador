@@ -3,96 +3,38 @@
 const $ = (id) => document.getElementById(id);
 const formatter = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 const confirmDialog = $("confirm");
-const online = document.querySelector('meta[name="epson-mode"]').content === "online";
-const connector = "http://127.0.0.1:8766";
-const storageKey = "epson-conector";
+const directUsb = document.querySelector('meta[name="epson-mode"]').content === "webusb";
 
 let session;
 let report;
 let busy = false;
 let deviceCount = 0;
-let pairingToken = online ? readPairing() : "";
-
-function readPairing() {
-  const prefix = "#conector=";
-  if (location.hash.startsWith(prefix)) {
-    const token = location.hash.slice(prefix.length);
-    history.replaceState(null, "", location.pathname + location.search);
-    if (/^[A-Za-z0-9_-]{43}$/.test(token)) {
-      sessionStorage.setItem(storageKey, token);
-      return token;
-    }
-  }
-  return sessionStorage.getItem(storageKey) || "";
-}
-
-function disconnected() {
-  session = null;
-  clearReading();
-  deviceCount = 0;
-  $("devices").replaceChildren();
-  $("device-picker").hidden = true;
-  $("device-empty").hidden = false;
-  $("device-title").textContent = "Aguardando o conector";
-  $("device-help").textContent = "Inicie o conector do Windows e volte ao painel aberto por ele.";
-  $("connection").textContent = "Conector não conectado";
-  $("bridge-guide").hidden = false;
-}
-
-async function connectionError() {
-  try {
-    const permission = await navigator.permissions.query({ name: "loopback-network" });
-    if (permission.state === "denied") {
-      return "O navegador bloqueou o acesso local. Permita esse acesso nas configurações do site e clique em Buscar USB.";
-    }
-  } catch {
-    // Older browsers may not recognize this permission name.
-  }
-  return "Abra o Conector Epson no Windows e permita o acesso local quando o navegador solicitar.";
-}
+let webUsb;
+let printer;
 
 async function api(path, payload) {
   const options = { cache: "no-store", headers: {} };
-  if (online) {
-    if (!pairingToken) {
-      disconnected();
-      throw new Error("Abra o painel pelo Conector Epson no Windows para conectar-se ao USB.");
-    }
-    options.credentials = "omit";
-    options.redirect = "error";
-    options.targetAddressSpace = "loopback";
-    options.headers["X-Local-Token"] = pairingToken;
-  }
   if (payload) {
     options.method = "POST";
     options.headers["Content-Type"] = "application/json";
-    if (!online) options.headers["X-Local-Token"] = session.token;
+    options.headers["X-Local-Token"] = session.token;
     options.body = JSON.stringify(payload);
   }
   let response;
   try {
-    response = await fetch(online ? connector + path : path, options);
+    response = await fetch(path, options);
   } catch {
-    if (online) {
-      disconnected();
-      throw new Error(await connectionError());
-    }
     throw new Error("O serviço local está indisponível. Abra Iniciar.cmd e recarregue o painel.");
   }
   const result = await response.json();
-  if (online && response.status === 403) {
-    sessionStorage.removeItem(storageKey);
-    pairingToken = "";
-    disconnected();
-  }
   if (!response.ok) throw new Error(result.error || "A operação não pôde ser concluída.");
   return result;
 }
 
 function enableControls() {
-  $("scan").disabled = busy;
+  $("scan").disabled = busy || (directUsb && !webUsb);
   $("devices").disabled = busy;
-  $("read").disabled = busy || !session || !$("devices").value;
+  $("read").disabled = busy || !(directUsb ? printer : session && $("devices").value);
   $("reset").disabled = busy || !report?.challenge;
 }
 
@@ -129,38 +71,88 @@ function setConnection() {
   $("connection").textContent = deviceCount ? text : "Aguardando impressora";
 }
 
+function showDevices(devices, selected) {
+  const options = devices.map((device) => {
+    const label = device.pid ? device.name + " (produto " + device.pid + ")" : device.name;
+    return new Option(label, device.id);
+  });
+  $("devices").replaceChildren(...options);
+  if (devices.some((device) => device.id === selected)) $("devices").value = selected;
+  deviceCount = devices.length;
+  $("device-picker").hidden = deviceCount === 0;
+  $("device-empty").hidden = deviceCount > 0;
+  $("device-title").textContent = "Nenhuma Epson conectada";
+  $("device-help").textContent = "Ligue a impressora, conecte o cabo USB e clique em " +
+    (directUsb ? "Conectar USB." : "Buscar USB.");
+  setConnection();
+}
+
 async function scan() {
   notice("");
   await run(async () => {
     if (!session) {
       session = await api("/api/session");
-      if (!online) {
-        const items = session.models.map((name) => {
-          const entry = document.createElement("li");
-          entry.textContent = name;
-          return entry;
-        });
-        $("model-list").replaceChildren(...items);
-        $("model-count").textContent = "(" + items.length + ")";
-      }
+      const items = session.models.map((name) => {
+        const entry = document.createElement("li");
+        entry.textContent = name;
+        return entry;
+      });
+      $("model-list").replaceChildren(...items);
+      $("model-count").textContent = "(" + items.length + ")";
     }
     const selected = $("devices").value;
     clearReading();
     const result = await api("/api/devices");
-    const options = result.devices.map((device) => {
-      const label = device.pid ? device.name + " (produto " + device.pid + ")" : device.name;
-      return new Option(label, device.id);
-    });
-    $("devices").replaceChildren(...options);
-    if (result.devices.some((device) => device.id === selected)) $("devices").value = selected;
-    deviceCount = result.devices.length;
-    $("device-picker").hidden = deviceCount === 0;
-    $("device-empty").hidden = deviceCount > 0;
-    $("device-title").textContent = "Nenhuma Epson conectada";
-    $("device-help").textContent = "Ligue a impressora, conecte o cabo USB e clique em Buscar USB.";
-    $("bridge-guide").hidden = true;
-    setConnection();
+    showDevices(result.devices, selected);
   });
+}
+
+function chooseUsb() {
+  run(async () => {
+    clearReading();
+    notice("");
+    try {
+      printer = await webUsb.choose();
+    } catch (error) {
+      if (error.name === "NotFoundError") {
+        notice("Nenhuma Epson foi selecionada. Confira o cabo e a disponibilidade da interface USB no Windows.");
+        return;
+      }
+      throw new Error("O navegador recusou a seleção USB. Confira as permissões USB nas configurações do site.");
+    }
+    showDevices([{ id: "webusb", name: printer.productName || "Epson USB",
+      pid: printer.productId.toString(16).toUpperCase().padStart(4, "0") }], "webusb");
+  });
+}
+
+async function prepareWebUsb() {
+  showDevices([]);
+  if (!window.isSecureContext) {
+    notice("Abra o painel pelo endereço HTTPS para usar a USB.", "error");
+    return;
+  }
+  if (!navigator.usb?.requestDevice) {
+    notice("Use Chrome ou Edge atualizado, em uma janela do navegador com acesso WebUSB.", "error");
+    return;
+  }
+  try {
+    const configUrl = new URL("./index.php", location.href);
+    configUrl.searchParams.set("dados", "webusb");
+    const [{ BrowserEpson }, response] = await Promise.all([import("./webusb.js"), fetch(configUrl)]);
+    if (!response.ok) throw new Error("Catálogo indisponível.");
+    webUsb = new BrowserEpson(navigator.usb, await response.json());
+    navigator.usb.addEventListener("disconnect", (event) => {
+      if (event.device !== printer) return;
+      printer = null;
+      clearReading();
+      showDevices([]);
+      notice("A impressora foi desconectada. Reconecte o cabo e selecione-a novamente.");
+      enableControls();
+    });
+  } catch {
+    notice("Não foi possível carregar os perfis USB. Recarregue o painel.", "error");
+  }
+  enableControls();
 }
 
 function renderPads(pads) {
@@ -205,7 +197,7 @@ function renderReading(data) {
   renderPads(data.pads);
 }
 
-$("scan").addEventListener("click", scan);
+$("scan").addEventListener("click", directUsb ? chooseUsb : scan);
 $("devices").addEventListener("change", () => {
   clearReading();
   notice("");
@@ -215,7 +207,7 @@ $("devices").addEventListener("change", () => {
 $("read").addEventListener("click", () => run(async () => {
   clearReading();
   notice("Lendo a EEPROM pela USB. Aguarde.");
-  report = await api("/api/read", { id: $("devices").value });
+  report = directUsb ? await webUsb.read(printer) : await api("/api/read", { id: $("devices").value });
   renderReading(report);
   notice("");
 }));
@@ -241,13 +233,15 @@ $("confirm-form").addEventListener("submit", (event) => {
   confirmDialog.close();
   run(async () => {
     report.challenge = null;
-    notice("Salvando o backup e verificando a gravação. Mantenha a impressora ligada.");
+    notice(directUsb ? "Gravando e verificando a EEPROM. Mantenha a impressora ligada."
+      : "Salvando o backup e verificando a gravação. Mantenha a impressora ligada.");
     try {
-      const reset = await api("/api/reset", payload);
+      const reset = directUsb ? await webUsb.reset(printer, payload) : await api("/api/reset", payload);
       renderPads(reset.after);
       const result = reset.changed ? "Reset verificado na EEPROM. Desligue e ligue a impressora pelo botão de energia."
         : "Os contadores já estavam nos valores do perfil.";
-      notice(result + " Backup salvo em " + session.backupFolder + "\\" + reset.backup + ".", "success");
+      const details = directUsb ? "" : " Backup salvo em " + session.backupFolder + "\\" + reset.backup + ".";
+      notice(result + details, "success");
     } catch (error) {
       clearReading();
       throw error;
@@ -255,12 +249,8 @@ $("confirm-form").addEventListener("submit", (event) => {
   });
 });
 
-if (online) {
-  disconnected();
-  if (pairingToken) {
-    $("device-help").textContent = "Clique em Buscar USB para conectar ao programa no Windows.";
-  }
-  enableControls();
+if (directUsb) {
+  prepareWebUsb();
 } else {
   scan();
 }

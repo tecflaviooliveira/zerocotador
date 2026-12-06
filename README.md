@@ -1,35 +1,36 @@
 # Epson Reset em PHP
 
-## Publicar o painel online
+## Publicar o painel WebUSB na Hostinger
 
-1. Extraia o conteúdo de **dist/Painel-Epson-PHP.zip** na pasta pública do seu site com PHP 8.2 ou mais recente. Pode ser a raiz do domínio ou uma subpasta. Abra a URL HTTPS e, se necessário, acrescente **/index.php**.
-2. No painel, clique em **Baixar conector** e extraia **Conector-Epson-Windows.zip** no computador da impressora. Esse pacote inclui o PHP portátil x64 com FFI. No Windows, o PHP precisa do Microsoft Visual C++ Redistributable x64.
-3. Abra **Iniciar-Conector.cmd**, cole a URL HTTPS final do painel, incluindo a subpasta se houver, e mantenha a janela aberta. O conector abre a página pareada no navegador padrão. Use Chrome ou Edge atualizado.
-4. No painel aberto pelo conector, clique em **Buscar USB** e permita o acesso local caso o navegador solicite. Se a permissão estiver bloqueada, ajuste-a nas configurações do site e tente novamente.
+1. Extraia todos os arquivos de **dist/Painel-Epson-PHP.zip** em **public_html** ou em uma subpasta de um site com PHP 8.2 ou mais recente.
+2. Abra a URL **HTTPS** em uma janela atualizada do Chrome ou Edge. Se necessário, acrescente **/index.php**.
+3. Ligue a Epson, conecte-a pelo cabo, clique em **Conectar USB** e selecione a impressora na janela de permissão.
 
-O conector PHP atende apenas em **127.0.0.1:8766** e aceita somente a origem informada ao iniciar, com um token novo por execução. O navegador conversa diretamente com o conector. O PHP acessa o driver USBPRINT pelas DLLs do Windows e faz o backup no próprio PC. Use um domínio sob seu controle, com HTTPS e sem redirecionamento para outro domínio após o pareamento.
+O navegador no PC da impressora executa a comunicação WebUSB. O PHP da hospedagem fornece o painel e o catálogo de modelos. As leituras da EEPROM e o reset são locais ao navegador. O modo WebUSB faz a leitura antes e depois da gravação e dispensa arquivo de backup.
 
-Para atualizar os pacotes depois de alterar o código, execute **php empacotar.php pasta-do-php-windows** na pasta do projeto e publique o novo ZIP. Para testar a hospedagem localmente, extraia o ZIP em uma pasta e execute **php -S 127.0.0.1:8780 -t pasta-extraida**. Informe **http://127.0.0.1:8780/** no conector durante esse teste.
+No Windows, a interface usada para a manutenção precisa estar acessível via WinUSB. A instalação do driver USBPRINT, mesmo com uma fila funcionando, não garante acesso ao WebUSB. Trocar o driver da mesma interface pode afetar a impressão. Consulte [os requisitos do WebUSB no Windows](https://developer.chrome.com/docs/capabilities/build-for-webusb).
 
-## Usar sem hospedagem
+Para atualizar o ZIP após alterar o projeto, execute **php empacotar.php**. Para conferir a página localmente, extraia o ZIP e execute **php -S 127.0.0.1:8780 -t pasta-extraida**. Abra **http://127.0.0.1:8780/** no navegador.
 
-Abra **Iniciar.cmd**. O navegador abre em **http://127.0.0.1:8766** e o conector PHP se comunica com o driver USBPRINT. O painel opera no próprio computador.
+## Aplicativo local anterior
+
+O iniciador **Iniciar.cmd** oferece o modo local do projeto em **http://127.0.0.1:8766**, usando o driver USBPRINT. Esse modo gera um backup dos bytes afetados em **%LOCALAPPDATA%\EpsonResetLocal\backups**. O pacote hospedado usa exclusivamente WebUSB.
 
 ## Ler e resetar
 
 1. Ligue a impressora, conecte o cabo USB e confira se o driver de impressão está instalado.
-2. Abra o painel pelo iniciador do modo escolhido. Mantenha a janela aberta durante a manutenção.
-3. Clique em **Buscar USB**, selecione o dispositivo e clique em **Ler contadores**. Confira o modelo identificado.
+2. Abra o painel e mantenha a aba aberta durante a manutenção.
+3. Clique em **Conectar USB**, selecione o dispositivo e clique em **Ler contadores**. Confira o modelo identificado.
 4. Após a manutenção física das almofadas, clique em **Resetar almofadas**, confirme a intervenção e aguarde a verificação da EEPROM.
-5. Se houve gravação, desligue e ligue a impressora pelo botão de energia. Clique em **Buscar USB** e **Ler contadores** para conferir após ligar.
+5. Se houve gravação, desligue e ligue a impressora pelo botão de energia. Conecte-a no painel e leia os contadores para conferir após ligar.
 
-O programa salva os bytes afetados antes da gravação em **%LOCALAPPDATA%\EpsonResetLocal\backups**. Se uma gravação falhar, tenta restaurar os bytes alterados enquanto a mesma sessão USB estiver disponível. A mensagem do painel informa quando o estado ficou incerto e indica o arquivo de backup.
+Se a gravação falhar, o painel tenta recuperar os valores anteriores enquanto a sessão USB estiver disponível. A mensagem informa quando o estado ficou incerto.
 
 ## Contadores e compatibilidade
 
 - O reset segue **Waste ink pad counter** dos guias L395 e L800 da pasta de referência. Quando o perfil fornece dados de páginas, o painel mostra a leitura para consulta. Nos modelos com múltiplos registros, o painel exibe os valores individuais.
 - O painel lista **51 modelos com perfis de manutenção**, incluindo L120, L210, L310, L360, L395, L3110, L3150, L3250, L4160, L800 e L805. A identificação depende do modelo informado pela própria impressora e da resposta do driver e do firmware. Se o canal de serviço recusar a operação, o painel exibe o erro.
-- Uma fila instalada pode continuar no Windows mesmo quando a impressora está desligada ou desconectada. A busca usa a interface física USBPRINT.
+- Uma fila instalada pode continuar no Windows mesmo quando a impressora está desligada ou desconectada.
 - Se a impressora aparecer, mas falhar na leitura, aguarde os trabalhos na fila, feche o Epson Status Monitor e os demais programas de manutenção e tente novamente.
 
 ## Fontes e licença
