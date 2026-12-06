@@ -1,0 +1,2 @@
+# zerocotador
+zerar contador
