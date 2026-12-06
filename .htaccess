@@ -1,0 +1,3 @@
+RewriteEngine On
+RewriteRule ^$ /web/ [R=302,L]
+RewriteRule ^epson(?:/(.*))?$ /web/$1 [R=302,L]
