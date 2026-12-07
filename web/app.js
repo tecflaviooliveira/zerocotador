@@ -38,9 +38,10 @@ function enableControls() {
   $("reset").disabled = busy || !report?.challenge;
 }
 
-function notice(message = "", kind = "progress") {
+function notice(message = "", kind = "progress", loading = false) {
   const feedback = $("feedback");
-  feedback.textContent = message;
+  $("feedback-message").textContent = message;
+  $("feedback-progress").hidden = !message || !loading;
   feedback.dataset.kind = kind;
   feedback.hidden = !message;
 }
@@ -212,7 +213,7 @@ $("devices").addEventListener("change", () => {
 
 $("read").addEventListener("click", () => run(async () => {
   clearReading();
-  notice("Lendo a EEPROM pela USB. Aguarde.");
+  notice("Lendo a EEPROM pela USB. Aguarde.", "progress", true);
   report = directUsb ? await webUsb.read(printer) : await api("/api/read", { id: $("devices").value });
   renderReading(report);
   notice("");
@@ -240,7 +241,7 @@ $("confirm-form").addEventListener("submit", (event) => {
   run(async () => {
     report.challenge = null;
     notice(directUsb ? "Gravando e verificando a EEPROM. Mantenha a impressora ligada."
-      : "Salvando o backup e verificando a gravação. Mantenha a impressora ligada.");
+      : "Salvando o backup e verificando a gravação. Mantenha a impressora ligada.", "progress", true);
     try {
       const reset = directUsb ? await webUsb.reset(printer, payload) : await api("/api/reset", payload);
       renderPads(reset.after);

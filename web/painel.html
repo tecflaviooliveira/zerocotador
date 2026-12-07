@@ -84,7 +84,14 @@
       </article>
     </section>
 
-    <div class="feedback" id="feedback" role="status" hidden></div>
+    <div class="feedback" id="feedback" role="status" hidden>
+      <span id="feedback-message"></span>
+      <div class="feedback-progress" id="feedback-progress" role="progressbar"
+        aria-label="Operação em andamento" aria-valuemin="0" aria-valuemax="100"
+        aria-valuetext="Aguarde a conclusão" hidden>
+        <span></span>
+      </div>
+    </div>
     <div class="maintenance-note">
       <span class="note-icon" aria-hidden="true">i</span>
       <p><strong>Faça a manutenção física antes do reset.</strong> Substitua ou faça a manutenção das almofadas. O reset grava os contadores e salva um backup local da EEPROM.</p>
