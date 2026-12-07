@@ -107,7 +107,7 @@ test("L3250 waits through empty USB transfers and reads the pad counters", async
   };
   const progress = [];
   const reading = await controller.read(device, value => progress.push(value));
-  assert.equal(reading.pages, null);
+  assert.deepEqual(reading.pages.values, [4477]);
   assert.ok(reading.pads.length > 0);
   assert.equal(progress[0], 0);
   assert.equal(progress.at(-1), 100);

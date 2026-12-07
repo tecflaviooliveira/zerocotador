@@ -177,6 +177,13 @@ final class Epson
             }
             $values[] = $count;
         }
+        if ($this->profile['page_counter_combine'] ?? false) {
+            $total = array_sum($values);
+            if (!$total) {
+                throw new PrinterError('Os registros de páginas coloridas e em preto retornaram zero. O total não pôde ser confirmado.');
+            }
+            $values = [$total];
+        }
         return $values ? ['label' => $this->profile['page_counter_label'], 'values' => $values] : null;
     }
 

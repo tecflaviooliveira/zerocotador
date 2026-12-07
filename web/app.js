@@ -156,7 +156,7 @@ async function prepareWebUsb() {
     const configUrl = new URL("./index.php", location.href);
     configUrl.searchParams.set("dados", "webusb");
     const [{ BrowserEpson }, response] = await Promise.all([
-      import("./webusb.js?v=webusb-printer-picker-1"), fetch(configUrl),
+      import("./webusb.js?v=webusb-page-sum-1"), fetch(configUrl),
     ]);
     if (!response.ok) throw new Error("Catálogo indisponível.");
     webUsb = new BrowserEpson(navigator.usb, await response.json());

@@ -304,6 +304,11 @@ class Eeprom {
       }
       values.push(count);
     }
+    if (this.profile.page_counter_combine) {
+      const total = values.reduce((sum, value) => sum + value, 0);
+      if (!total) throw new Error("Os registros de páginas coloridas e em preto retornaram zero. O total não pôde ser confirmado.");
+      return { label: this.profile.page_counter_label, values: [total] };
+    }
     return values.length ? { label: this.profile.page_counter_label, values } : null;
   }
 
