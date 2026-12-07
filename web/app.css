@@ -79,6 +79,24 @@ button, a, select, summary, input { -webkit-tap-highlight-color: transparent; }
 .button.primary:hover:not(:disabled) { background: #0d3c80; }
 .button.danger { background: #9f3730; color: #fff; }
 .button.danger:hover:not(:disabled) { background: #812821; }
+#reset:not(:disabled)::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-inline-end: 8px;
+  border-radius: 50%;
+  background: #ff9898;
+  box-shadow: 0 0 6px 2px #ff4747;
+  animation: reset-led 1.5s ease-in-out infinite alternate;
+}
+@keyframes reset-led {
+  from { opacity: .25; box-shadow: none; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #reset:not(:disabled)::before { animation: none; }
+}
 .button:disabled { background: #e7edf4; color: #526277; border-color: transparent; cursor: not-allowed; }
 .button.secondary:disabled { background: #f1f5f9; color: #526277; border-color: #d9e3ee; }
 .device-model { font-weight: 650; color: #174781; }
