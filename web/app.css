@@ -127,6 +127,7 @@ dialog::backdrop { background: #0d2238ae; }
 .check { display: flex; gap: 9px; align-items: start; margin-block: 22px; line-height: 1.5; }
 .check input { width: 18px; height: 18px; accent-color: var(--action); flex-shrink: 0; }
 .dialog-actions { display: flex; justify-content: end; gap: 9px; }
+#reset-complete .dialog-actions { margin-top: 18px; }
 
 @media (max-width: 760px) {
   .shell { width: calc(100% - 32px); }

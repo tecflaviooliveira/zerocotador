@@ -273,6 +273,7 @@ $("confirm-form").addEventListener("submit", (event) => {
         : "Os contadores já estavam nos valores do perfil.";
       const details = directUsb ? "" : " Backup salvo em " + session.backupFolder + "\\" + reset.backup + ".";
       notice(result + details, "success", 100);
+      $("reset-complete").showModal();
     } catch (error) {
       clearReading();
       throw error;
