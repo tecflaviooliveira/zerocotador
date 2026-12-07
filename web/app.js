@@ -100,8 +100,7 @@ function showDevices(devices, selected) {
   $("device-picker").hidden = deviceCount === 0;
   $("device-empty").hidden = deviceCount > 0;
   $("device-title").textContent = "Nenhuma Epson conectada";
-  $("device-help").textContent = "Ligue a impressora, conecte o cabo USB e clique em " +
-    (directUsb ? "Conectar USB." : "Buscar USB.");
+  $("device-help").textContent = "Ligue a impressora, conecte o cabo USB e clique em Selecionar impressora.";
   setConnection();
 }
 
@@ -157,7 +156,7 @@ async function prepareWebUsb() {
     const configUrl = new URL("./index.php", location.href);
     configUrl.searchParams.set("dados", "webusb");
     const [{ BrowserEpson }, response] = await Promise.all([
-      import("./webusb.js?v=webusb-reset-progress-1"), fetch(configUrl),
+      import("./webusb.js?v=webusb-printer-picker-1"), fetch(configUrl),
     ]);
     if (!response.ok) throw new Error("Catálogo indisponível.");
     webUsb = new BrowserEpson(navigator.usb, await response.json());

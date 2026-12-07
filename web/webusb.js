@@ -450,10 +450,6 @@ export class BrowserEpson {
 
   async choose() {
     this.#pending = null;
-    if (this.usb.getDevices) {
-      const approved = (await this.usb.getDevices()).filter((device) => device.vendorId === VENDOR);
-      if (approved.length === 1) return approved[0];
-    }
     return this.usb.requestDevice({ filters: [{ vendorId: VENDOR }] });
   }
 

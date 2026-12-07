@@ -4,7 +4,7 @@
 
 1. Extraia todos os arquivos de **dist/Painel-Epson-PHP.zip** em **public_html** ou em uma subpasta de um site com PHP 8.2 ou mais recente.
 2. Abra a URL **HTTPS** em uma janela atualizada do Chrome ou Edge. Se necessário, acrescente **/index.php**.
-3. Ligue a Epson, conecte-a pelo cabo, clique em **Conectar USB** e selecione a impressora na janela de permissão.
+3. Ligue a Epson, conecte-a pelo cabo, clique em **Selecionar impressora** e escolha uma das impressoras disponíveis na janela do navegador.
 
 O navegador no PC da impressora executa a comunicação WebUSB. O PHP da hospedagem fornece o painel e o catálogo de modelos. As leituras da EEPROM e o reset são locais ao navegador. O modo WebUSB faz a leitura antes e depois da gravação e dispensa arquivo de backup.
 
@@ -20,7 +20,7 @@ O iniciador **Iniciar.cmd** oferece o modo local do projeto em **http://127.0.0.
 
 1. Ligue a impressora, conecte o cabo USB e confira se o driver de impressão está instalado.
 2. Abra o painel e mantenha a aba aberta durante a manutenção.
-3. Clique em **Conectar USB**, selecione o dispositivo e clique em **Ler contadores**. Confira o modelo identificado.
+3. Clique em **Selecionar impressora**, selecione o dispositivo e clique em **Ler contadores**. Confira o modelo identificado.
 4. Após a manutenção física das almofadas, clique em **Resetar almofadas**, confirme a intervenção e aguarde a verificação da EEPROM.
 5. Se houve gravação, desligue e ligue a impressora pelo botão de energia. Conecte-a no painel e leia os contadores para conferir após ligar.
 
