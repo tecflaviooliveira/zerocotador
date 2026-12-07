@@ -185,7 +185,7 @@ function masks(profile) {
 }
 
 class Eeprom {
-  constructor(link, model, profile, identity) {
+  constructor(link, model, profile, identity, onProgress = () => {}) {
     this.link = link;
     this.model = model;
     this.profile = profile;
@@ -207,6 +207,19 @@ class Eeprom {
       ...profile.waste_counters.flatMap((counter) =>
         [...counter.addresses, ...(counter.extra ?? []).map((flag) => flag.address)]),
     ])].sort((a, b) => a - b);
+    this.progressTotal = this.addresses.length + profile.page_counter.reduce((total, group) => total + group.length, 0);
+    this.progressDone = 0;
+    this.onProgress = onProgress;
+    this.reportProgress();
+  }
+
+  reportProgress() {
+    const percent = this.progressTotal ? Math.round(this.progressDone * 100 / this.progressTotal) : 100;
+    try {
+      this.onProgress(percent);
+    } catch {
+      // UI progress must not interrupt a printer read.
+    }
   }
 
   address(address) {
@@ -217,12 +230,17 @@ class Eeprom {
   }
 
   async read(address) {
-    const reply = await this.link.command("||", [...this.key, 0x41, 0xbe, 0xa0, ...this.address(address)]);
-    const match = /EE:([0-9a-f]{2}|[0-9a-f]{4})([0-9a-f]{2});/i.exec(reply);
-    if (!match || parseInt(match[1], 16) !== address) {
-      throw new Error("A impressora não retornou uma leitura válida da EEPROM (0x" + address.toString(16) + ").");
+    try {
+      const reply = await this.link.command("||", [...this.key, 0x41, 0xbe, 0xa0, ...this.address(address)]);
+      const match = /EE:([0-9a-f]{2}|[0-9a-f]{4})([0-9a-f]{2});/i.exec(reply);
+      if (!match || parseInt(match[1], 16) !== address) {
+        throw new Error("A impressora não retornou uma leitura válida da EEPROM (0x" + address.toString(16) + ").");
+      }
+      return parseInt(match[2], 16);
+    } finally {
+      this.progressDone++;
+      this.reportProgress();
     }
-    return parseInt(match[2], 16);
   }
 
   async writeVerified(address, value) {
@@ -307,7 +325,7 @@ class Eeprom {
   }
 }
 
-async function withPrinter(device, catalog, action) {
+async function withPrinter(device, catalog, action, onProgress = () => {}) {
   if (!device || device.vendorId !== VENDOR) throw new Error("Selecione uma impressora Epson.");
   let last;
   try {
@@ -349,7 +367,7 @@ async function withPrinter(device, catalog, action) {
       }
       try {
         const [model, profile] = matchModel(catalog, reported.trim());
-        return await action(new Eeprom(link, model, profile, identity));
+        return await action(new Eeprom(link, model, profile, identity, onProgress));
       } finally {
         await link.finish();
         // Release the interface so a pending bulk read cannot hold device.close() open.
@@ -378,7 +396,7 @@ export class BrowserEpson {
     return this.usb.requestDevice({ filters: [{ vendorId: VENDOR }] });
   }
 
-  async read(device) {
+  async read(device, onProgress = () => {}) {
     this.#pending = null;
     return withPrinter(device, this.catalog, async (printer) => {
       const cells = await printer.snapshot();
@@ -389,10 +407,15 @@ export class BrowserEpson {
       } catch (error) {
         pagesError = error instanceof Error ? error.message : String(error);
       }
+      try {
+        onProgress(100);
+      } catch {
+        // UI progress must not interrupt a printer read.
+      }
       const challenge = crypto.randomUUID();
       this.#pending = { challenge, device, cells, identity: printer.identity, expires: performance.now() + RESET_TTL };
       return { model: printer.model, pads: printer.levels(cells), pages, pagesError, challenge };
-    });
+    }, onProgress);
   }
 
   async reset(device, { challenge, maintenanceDone }) {

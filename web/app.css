@@ -103,10 +103,13 @@ select { appearance: none; width: 100%; min-height: 43px; padding: 8px 34px 8px 
 .feedback[data-kind="success"] { color: #15503e; background: #edf9f4; border-color: #a4d9c4; }
 .feedback[data-kind="error"] { color: #812821; background: #fff3f1; border-color: #edbcb6; }
 .feedback[data-kind="progress"] { color: #174781; background: #f2f8ff; border-color: #bfd4ec; }
-.feedback-progress { height: 6px; margin-top: 11px; overflow: hidden; border-radius: 999px; background: #bfd4ec; }
-.feedback-progress > span { display: block; width: 32%; height: 100%; border-radius: inherit; background: currentColor; animation: feedback-progress-move 1.2s ease-in-out infinite; }
+.feedback-progress-row { display: flex; align-items: center; gap: 10px; margin-top: 11px; }
+.feedback-progress { flex: 1; height: 6px; overflow: hidden; border-radius: 999px; background: #bfd4ec; }
+.feedback-progress > span { display: block; width: 0; height: 100%; border-radius: inherit; background: currentColor; transition: width .15s linear; }
+.feedback-progress.is-indeterminate > span { width: 32%; animation: feedback-progress-move 1.2s ease-in-out infinite; }
+.feedback-progress-value { min-width: 3ch; color: currentColor; text-align: right; font-size: .875rem; font-variant-numeric: tabular-nums; }
 @keyframes feedback-progress-move { from { transform: translateX(-120%); } to { transform: translateX(340%); } }
-@media (prefers-reduced-motion: reduce) { .feedback-progress > span { width: 32%; margin-inline: auto; animation: none; } }
+@media (prefers-reduced-motion: reduce) { .feedback-progress.is-indeterminate > span { margin-inline: auto; animation: none; } }
 .maintenance-note { display: flex; gap: 10px; color: #5e4118; background: #fff8e9; border-color: #ead8b3; }
 .maintenance-note p { margin: 0; }
 .note-icon { flex-shrink: 0; width: 19px; height: 19px; margin-top: 2px; border: 1px solid currentColor; border-radius: 50%; text-align: center; font-size: .82rem; line-height: 17px; font-weight: 750; }

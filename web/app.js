@@ -38,10 +38,27 @@ function enableControls() {
   $("reset").disabled = busy || !report?.challenge;
 }
 
-function notice(message = "", kind = "progress", loading = false) {
+function notice(message = "", kind = "progress", progress = null) {
   const feedback = $("feedback");
   $("feedback-message").textContent = message;
-  $("feedback-progress").hidden = !message || !loading;
+  const row = $("feedback-progress-row");
+  const bar = $("feedback-progress");
+  const fill = $("feedback-progress-fill");
+  const value = $("feedback-progress-value");
+  row.hidden = !message || (typeof progress !== "number" && progress !== true);
+  bar.classList.toggle("is-indeterminate", progress === true);
+  if (typeof progress === "number") {
+    const percent = Math.max(0, Math.min(100, Math.round(progress)));
+    fill.style.width = percent + "%";
+    value.textContent = percent + "%";
+    bar.setAttribute("aria-valuenow", String(percent));
+    bar.setAttribute("aria-valuetext", "Leitura " + percent + "%");
+  } else {
+    fill.style.width = progress === true ? "32%" : "0%";
+    value.textContent = "";
+    bar.removeAttribute("aria-valuenow");
+    bar.setAttribute("aria-valuetext", progress === true ? "Operação em andamento" : "");
+  }
   feedback.dataset.kind = kind;
   feedback.hidden = !message;
 }
@@ -140,7 +157,7 @@ async function prepareWebUsb() {
     const configUrl = new URL("./index.php", location.href);
     configUrl.searchParams.set("dados", "webusb");
     const [{ BrowserEpson }, response] = await Promise.all([
-      import("./webusb.js?v=webusb-pages-1"), fetch(configUrl),
+      import("./webusb.js?v=webusb-percent-1"), fetch(configUrl),
     ]);
     if (!response.ok) throw new Error("Catálogo indisponível.");
     webUsb = new BrowserEpson(navigator.usb, await response.json());
@@ -213,8 +230,15 @@ $("devices").addEventListener("change", () => {
 
 $("read").addEventListener("click", () => run(async () => {
   clearReading();
-  notice("Lendo a EEPROM pela USB. Aguarde.", "progress", true);
-  report = directUsb ? await webUsb.read(printer) : await api("/api/read", { id: $("devices").value });
+  const message = "Lendo a EEPROM pela USB. Aguarde.";
+  notice(message, "progress", directUsb ? 0 : true);
+  report = directUsb
+    ? await webUsb.read(printer, (percent) => notice(message, "progress", percent))
+    : await api("/api/read", { id: $("devices").value });
+  if (directUsb) {
+    notice(message, "progress", 100);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
   renderReading(report);
   notice("");
 }));

@@ -86,10 +86,12 @@
 
     <div class="feedback" id="feedback" role="status" hidden>
       <span id="feedback-message"></span>
-      <div class="feedback-progress" id="feedback-progress" role="progressbar"
-        aria-label="Operação em andamento" aria-valuemin="0" aria-valuemax="100"
-        aria-valuetext="Aguarde a conclusão" hidden>
-        <span></span>
+      <div class="feedback-progress-row" id="feedback-progress-row" hidden>
+        <div class="feedback-progress" id="feedback-progress" role="progressbar"
+          aria-label="Leitura da EEPROM" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span id="feedback-progress-fill"></span>
+        </div>
+        <span class="feedback-progress-value" id="feedback-progress-value">0%</span>
       </div>
     </div>
     <div class="maintenance-note">
