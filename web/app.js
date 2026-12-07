@@ -175,7 +175,7 @@ async function prepareWebUsb() {
 }
 
 function renderPads(pads) {
-  const entries = pads.map((pad) => {
+  const entries = pads.slice(0, 1).map((pad) => {
     const element = document.createElement("div");
     element.className = "pad";
     const heading = document.createElement("div");

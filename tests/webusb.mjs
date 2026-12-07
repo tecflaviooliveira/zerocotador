@@ -96,7 +96,7 @@ function setup(name) {
   return { device, controller };
 }
 
-test("L3250 waits through empty USB transfers and reads the page total", async () => {
+test("L3250 waits through empty USB transfers and reads the pad counters", async () => {
   const { device, controller } = setup("L3250");
   const reply = device.reply.bind(device);
   device.reply = (socket, data) => {
@@ -107,7 +107,8 @@ test("L3250 waits through empty USB transfers and reads the page total", async (
   };
   const progress = [];
   const reading = await controller.read(device, value => progress.push(value));
-  assert.deepEqual(reading.pages.values, [2238]);
+  assert.equal(reading.pages, null);
+  assert.ok(reading.pads.length > 0);
   assert.equal(progress[0], 0);
   assert.equal(progress.at(-1), 100);
   assert.ok(progress.every((value, i) => !i || value >= progress[i - 1]));

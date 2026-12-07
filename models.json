@@ -976,14 +976,7 @@
           "write": "0x100 $byte"
         }
       ],
-      "page_counter": [
-        [
-          776,
-          775,
-          774,
-          773
-        ]
-      ],
+      "page_counter": [],
       "page_counter_label": "Total de páginas impressas"
     },
     "L3260": {
