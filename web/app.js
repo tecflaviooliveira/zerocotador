@@ -52,7 +52,7 @@ function notice(message = "", kind = "progress", progress = null) {
     fill.style.width = percent + "%";
     value.textContent = percent + "%";
     bar.setAttribute("aria-valuenow", String(percent));
-    bar.setAttribute("aria-valuetext", "Leitura " + percent + "%");
+    bar.setAttribute("aria-valuetext", "Reset " + percent + "%");
   } else {
     fill.style.width = progress === true ? "32%" : "0%";
     value.textContent = "";
@@ -157,7 +157,7 @@ async function prepareWebUsb() {
     const configUrl = new URL("./index.php", location.href);
     configUrl.searchParams.set("dados", "webusb");
     const [{ BrowserEpson }, response] = await Promise.all([
-      import("./webusb.js?v=webusb-d4-2"), fetch(configUrl),
+      import("./webusb.js?v=webusb-reset-progress-1"), fetch(configUrl),
     ]);
     if (!response.ok) throw new Error("Catálogo indisponível.");
     webUsb = new BrowserEpson(navigator.usb, await response.json());
@@ -231,14 +231,14 @@ $("devices").addEventListener("change", () => {
 $("read").addEventListener("click", () => run(async () => {
   clearReading();
   const message = "Lendo a EEPROM pela USB. Aguarde.";
-  notice(message, "progress", directUsb ? 0 : true);
+  notice(message);
   report = directUsb
-    ? await webUsb.read(printer, (percent, detail) =>
-      notice(detail ? message + " " + detail : message, "progress", percent))
+    ? await webUsb.read(printer, (_percent, detail) =>
+      notice(detail ? message + " " + detail : message))
     : await api("/api/read", { id: $("devices").value });
   renderReading(report);
   if (report.pagesError) notice("Leitura parcial. Confira o aviso no contador de páginas.", "error");
-  else if (directUsb) notice("Leitura concluída.", "success", 100);
+  else if (directUsb) notice("Leitura concluída.", "success");
   else notice("");
 }));
 
@@ -263,15 +263,16 @@ $("confirm-form").addEventListener("submit", (event) => {
   confirmDialog.close();
   run(async () => {
     report.challenge = null;
-    notice(directUsb ? "Gravando e verificando a EEPROM. Mantenha a impressora ligada."
-      : "Salvando o backup e verificando a gravação. Mantenha a impressora ligada.", "progress", true);
+    const message = directUsb ? "Gravando e verificando a EEPROM. Mantenha a impressora ligada."
+      : "Salvando o backup e verificando a gravação. Mantenha a impressora ligada.";
+    notice(message, "progress", 0);
     try {
-      const reset = directUsb ? await webUsb.reset(printer, payload) : await api("/api/reset", payload);
+      const reset = directUsb ? await webUsb.reset(printer, payload, percent => notice(message, "progress", percent)) : await api("/api/reset", payload);
       renderPads(reset.after);
       const result = reset.changed ? "Reset verificado na EEPROM. Desligue e ligue a impressora pelo botão de energia."
         : "Os contadores já estavam nos valores do perfil.";
       const details = directUsb ? "" : " Backup salvo em " + session.backupFolder + "\\" + reset.backup + ".";
-      notice(result + details, "success");
+      notice(result + details, "success", 100);
     } catch (error) {
       clearReading();
       throw error;

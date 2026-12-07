@@ -307,15 +307,18 @@ class Eeprom {
     return values.length ? { label: this.profile.page_counter_label, values } : null;
   }
 
-  async reset(previous) {
+  async reset(previous, onProgress) {
     const expected = new Map();
     const attempted = new Set();
+    let completed = 0;
+    const total = this.targets.length + this.masks.length;
     const update = async (address, value, current) => {
       expected.set(address, value);
       if (value !== current) {
         attempted.add(address);
         await this.writeVerified(address, value);
       }
+      reportProgress(onProgress, 25 + Math.round(++completed * 50 / total));
     };
     try {
       for (const [address, value] of this.targets) await update(address, value, previous.get(address));
@@ -473,7 +476,7 @@ export class BrowserEpson {
     return result;
   }
 
-  async reset(device, { challenge, maintenanceDone }) {
+  async reset(device, { challenge, maintenanceDone }, onProgress = () => {}) {
     const pending = this.#pending;
     this.#pending = null;
     if (maintenanceDone !== true || !pending || pending.device !== device || pending.challenge !== challenge ||
@@ -486,7 +489,8 @@ export class BrowserEpson {
       if ([...current].some(([address, value]) => pending.cells.get(address) !== value)) {
         throw new Error("Os dados da EEPROM mudaram. Leia os contadores novamente.");
       }
-      return printer.reset(current);
+      reportProgress(onProgress, 25);
+      return printer.reset(current, onProgress);
     });
   }
 }
