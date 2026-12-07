@@ -84,6 +84,11 @@ function clearReading() {
   $("counter-empty").hidden = false;
 }
 
+function setConnection() {
+  const text = deviceCount === 1 ? "1 dispositivo encontrado" : deviceCount + " dispositivos encontrados";
+  $("connection").textContent = deviceCount ? text : "Aguardando impressora";
+}
+
 function showDevices(devices, selected) {
   const options = devices.map((device) => {
     const label = device.pid ? device.name + " (produto " + device.pid + ")" : device.name;
@@ -96,6 +101,7 @@ function showDevices(devices, selected) {
   $("device-empty").hidden = deviceCount > 0;
   $("device-title").textContent = "Nenhuma Epson conectada";
   $("device-help").textContent = "Ligue a impressora, conecte o cabo USB e clique em Selecionar impressora.";
+  setConnection();
 }
 
 async function scan() {
