@@ -251,9 +251,18 @@ class Eeprom {
 
   async pages() {
     const values = [];
-    for (const group of this.profile.page_counter) {
+    for (let index = 0; index < this.profile.page_counter.length; index++) {
+      const group = this.profile.page_counter[index];
       let count = 0;
-      for (const address of group) count = count * 256 + await this.read(address);
+      for (const address of group) {
+        try {
+          count = count * 256 + await this.read(address);
+        } catch (error) {
+          const detail = error instanceof Error ? error.message : String(error);
+          throw new Error("Falha ao ler o contador de páginas " + (index + 1) +
+            " no endereço EEPROM 0x" + address.toString(16).padStart(4, "0") + ": " + detail, { cause: error });
+        }
+      }
       values.push(count);
     }
     return values.length ? { label: this.profile.page_counter_label, values } : null;
@@ -343,6 +352,8 @@ async function withPrinter(device, catalog, action) {
         return await action(new Eeprom(link, model, profile, identity));
       } finally {
         await link.finish();
+        // Release the interface so a pending bulk read cannot hold device.close() open.
+        if (claimed) await device.releaseInterface(port.iface).catch(() => {});
       }
     }
   } finally {
@@ -372,11 +383,11 @@ export class BrowserEpson {
     return withPrinter(device, this.catalog, async (printer) => {
       const cells = await printer.snapshot();
       let pages = null;
-      let pagesError = false;
+      let pagesError = "";
       try {
         pages = await printer.pages();
-      } catch {
-        pagesError = true;
+      } catch (error) {
+        pagesError = error instanceof Error ? error.message : String(error);
       }
       const challenge = crypto.randomUUID();
       this.#pending = { challenge, device, cells, identity: printer.identity, expires: performance.now() + RESET_TTL };

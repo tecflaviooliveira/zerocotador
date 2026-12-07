@@ -97,6 +97,7 @@ select { appearance: none; width: 100%; min-height: 43px; padding: 8px 34px 8px 
 .pad small { color: var(--muted); font-size: .8125rem; }
 .pages-row { padding-top: 12px; }
 .pages-row span { color: var(--muted); }
+.pages-error { margin: 7px 0 0; color: #812821; font-size: .875rem; overflow-wrap: anywhere; }
 
 .feedback, .maintenance-note { margin-top: 18px; padding: 14px 16px; border: 1px solid; border-radius: 10px; line-height: 1.5; overflow-wrap: anywhere; }
 .feedback[data-kind="success"] { color: #15503e; background: #edf9f4; border-color: #a4d9c4; }

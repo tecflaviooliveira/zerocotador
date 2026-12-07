@@ -138,7 +138,9 @@ async function prepareWebUsb() {
   try {
     const configUrl = new URL("./index.php", location.href);
     configUrl.searchParams.set("dados", "webusb");
-    const [{ BrowserEpson }, response] = await Promise.all([import("./webusb.js"), fetch(configUrl)]);
+    const [{ BrowserEpson }, response] = await Promise.all([
+      import("./webusb.js?v=webusb-pages-1"), fetch(configUrl),
+    ]);
     if (!response.ok) throw new Error("Catálogo indisponível.");
     webUsb = new BrowserEpson(navigator.usb, await response.json());
     navigator.usb.addEventListener("disconnect", (event) => {
@@ -194,6 +196,10 @@ function renderReading(data) {
   $("pages-label").textContent = data.pages?.label || "Total de páginas impressas";
   $("pages-value").textContent = data.pages ? data.pages.values.map((value) => formatter.format(value)).join(" · ")
     : data.pagesError ? "Leitura indisponível" : "Sem dados para este modelo";
+  const pageError = $("pages-error");
+  const detail = typeof data.pagesError === "string" ? data.pagesError : "";
+  pageError.textContent = detail;
+  pageError.hidden = !detail;
   renderPads(data.pads);
 }
 
