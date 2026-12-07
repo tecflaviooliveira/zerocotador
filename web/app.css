@@ -80,11 +80,11 @@ button, a, select, summary, input { -webkit-tap-highlight-color: transparent; }
 .button.danger { background: #9f3730; color: #fff; }
 .button.danger:hover:not(:disabled) { background: #812821; }
 #reset:not(:disabled) {
-  animation: reset-pulse 1.5s ease-in-out infinite alternate;
+  animation: reset-pulse 1.15s ease-in-out infinite alternate;
 }
 @keyframes reset-pulse {
-  from { background-color: #9f3730; box-shadow: 0 0 0 0 #c2252955; }
-  to { background-color: #c22529; box-shadow: 0 0 14px 4px #c2252966; }
+  from { background-color: #9f302a; box-shadow: 0 0 0 0 #e0254666; transform: scale(1); }
+  to { background-color: #d51c36; box-shadow: 0 0 22px 7px #ed234c91; transform: scale(1.045); }
 }
 @media (prefers-reduced-motion: reduce) {
   #reset:not(:disabled) { animation: none; }
