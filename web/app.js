@@ -210,8 +210,8 @@ function renderReading(data) {
   if (selected) selected.textContent = "Epson " + data.model;
   $("counter-empty").hidden = true;
   $("reading").hidden = false;
-  $("pages-label").textContent = data.pages?.label || "Total de páginas impressas";
-  $("pages-value").textContent = data.pages ? data.pages.values.map((value) => formatter.format(value)).join(" · ")
+  $("pages-label").textContent = "Contador de páginas";
+  $("pages-value").textContent = data.pages ? formatter.format(data.pages.values.reduce((total, value) => total + value, 0))
     : data.pagesError ? "Leitura indisponível" : "Sem dados para este modelo";
   const pageError = $("pages-error");
   const detail = typeof data.pagesError === "string" ? data.pagesError : "";
