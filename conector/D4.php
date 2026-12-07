@@ -35,10 +35,11 @@ final class D4
                 }
             }
             $left = (int)ceil(($deadline - hrtime(true)) / 1_000_000);
-            if ($left <= 0 || ($bytes = $this->pipe->read($left)) === '') {
-                $this->buffer = '';
+            if ($left <= 0) {
                 return null;
             }
+            // Uma transferência vazia pode anteceder os dados ou separar fragmentos.
+            $bytes = $this->pipe->read($left);
             $this->buffer .= $bytes;
         }
     }

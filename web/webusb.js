@@ -105,7 +105,8 @@ class D4 {
       const left = Math.ceil(end - performance.now());
       if (left <= 0) return null;
       const chunk = await this.pipe.read(left);
-      if (!chunk.length) return null;
+      // A Epson pode enviar várias transferências vazias antes do pacote D4.
+      if (!chunk.length) continue;
       this.buffer = bytes(this.buffer, chunk);
     }
   }
@@ -114,12 +115,22 @@ class D4 {
     return this.pipe.write(packet(socket, data, credit));
   }
 
+  async controlReply(code) {
+    const end = performance.now() + 2500;
+    while (performance.now() < end) {
+      const reply = await this.receive(end - performance.now());
+      if (!reply) break;
+      if (reply.socket === 0 && reply.data[0] === code) return reply.data;
+    }
+    return null;
+  }
+
   async open() {
     await this.pipe.write(ENTER);
     await this.receive(300);
     for (let attempt = 0; attempt < 3; attempt++) {
       await this.send(0, [0, this.revision]);
-      const reply = (await this.receive(2500))?.data;
+      const reply = await this.controlReply(0x80);
       if (!reply || reply.length < 3 || reply[0] !== 0x80) break;
       if (reply[1] === 0) {
         this.initialized = true;
@@ -132,7 +143,7 @@ class D4 {
     const channel = [1, 2, 2, 1, 0, 1, 0, 0, 0];
     if (this.revision === 0x10) channel.push(0, 0);
     await this.send(0, channel);
-    const reply = (await this.receive(2500))?.data;
+    const reply = await this.controlReply(0x81);
     if (reply?.[0] !== 0x81 || reply[1] !== 0) throw new Error("A impressora recusou o canal de manutenção.");
   }
 
@@ -217,13 +228,13 @@ class Eeprom {
     ])].sort((a, b) => a - b);
     this.progressTotal = this.addresses.length + profile.page_counter.reduce((total, group) => total + group.length, 0);
     this.progressDone = 0;
-    this.cache = new Map();
+    this.probe = null;
     this.onProgress = onProgress;
     this.reportProgress();
   }
 
   reportProgress() {
-    const percent = this.progressTotal ? Math.round(this.progressDone * 100 / this.progressTotal) : 100;
+    const percent = Math.min(99, Math.round(this.progressDone * 100 / this.progressTotal));
     const current = Math.min(this.progressDone, this.progressTotal);
     reportProgress(this.onProgress, percent,
       `EEPROM: ${current} de ${this.progressTotal} bytes lidos.`);
@@ -237,30 +248,22 @@ class Eeprom {
   }
 
   async read(address) {
-    if (this.cache.has(address)) return this.cache.get(address);
     const reply = await this.link.command("||", [...this.key, 0x41, 0xbe, 0xa0, ...this.address(address)]);
     const match = /EE:([0-9a-f]{2}|[0-9a-f]{4})([0-9a-f]{2});/i.exec(reply);
     if (!match || parseInt(match[1], 16) !== address) {
-      const response = reply.trim() ? " Resposta recebida: " + JSON.stringify(reply.slice(0, 100))
-        : " A Epson não respondeu à consulta EEPROM.";
+      const response = reply.trim() ? " Resposta incompatível com o endereço solicitado." : " Tempo de resposta esgotado.";
       throw new Error("A impressora não retornou uma leitura válida da EEPROM (0x" +
         address.toString(16) + ")." + response);
     }
     const value = parseInt(match[2], 16);
-    this.cache.set(address, value);
     this.progressDone++;
     this.reportProgress();
     return value;
   }
 
   async writeVerified(address, value) {
-    let reply;
-    try {
-      reply = await this.link.command("||",
-        [...this.key, 0x42, 0xbd, 0x21, ...this.address(address), value, ...this.writeKey]);
-    } finally {
-      this.cache.delete(address);
-    }
+    const reply = await this.link.command("||",
+      [...this.key, 0x42, 0xbd, 0x21, ...this.address(address), value, ...this.writeKey]);
     if (!reply.includes(":OK;") || reply.includes(":NA;") || await this.read(address) !== value) {
       throw new Error("A impressora não confirmou a gravação na EEPROM.");
     }
@@ -268,7 +271,10 @@ class Eeprom {
 
   async snapshot() {
     const cells = new Map();
-    for (const address of this.addresses) cells.set(address, await this.read(address));
+    // Only the initial snapshot can reuse the probe. Verification always reads the device.
+    const probe = this.probe;
+    this.probe = null;
+    for (const address of this.addresses) cells.set(address, probe?.address === address ? probe.value : await this.read(address));
     return cells;
   }
 
@@ -343,6 +349,7 @@ class Eeprom {
 async function withPrinter(device, catalog, action, onProgress = () => {}) {
   if (!device || device.vendorId !== VENDOR) throw new Error("Selecione uma impressora Epson.");
   let last;
+  const failures = [];
   try {
     reportProgress(onProgress, 0, "Abrindo dispositivo USB.");
     try {
@@ -357,7 +364,12 @@ async function withPrinter(device, catalog, action, onProgress = () => {}) {
       reportProgress(onProgress, 0, "Preparando a interface USB.");
       await device.selectConfiguration(configuration.configurationValue);
     }
-    const ports = candidates(device.configuration);
+    let ports = candidates(device.configuration);
+    // L3250: EPSON Utility is interface 2. Interface 0 belongs to the scanner.
+    if (device.productId === 0x118a) {
+      ports.sort((a, b) => Number(b.iface === 2) - Number(a.iface === 2));
+      if (ports[0]?.iface === 2) ports = ports.filter(port => port.iface !== 0);
+    }
     if (!ports.length) throw new Error("A Epson não expôs uma interface USB compatível.");
     for (const [index, port] of ports.entries()) {
       let link;
@@ -388,6 +400,8 @@ async function withPrinter(device, catalog, action, onProgress = () => {}) {
           throw new Error("A impressora não confirmou fabricante e modelo pelo canal de serviço.");
         }
       } catch (error) {
+        failures.push("Interface " + port.iface + ": " + (/Unable to claim interface/i.test(error.message)
+          ? "acesso indisponível para WebUSB." : error.message));
         last = error;
         await link?.finish();
         if (claimed) await device.releaseInterface(port.iface);
@@ -400,15 +414,16 @@ async function withPrinter(device, catalog, action, onProgress = () => {}) {
         const firstAddress = eeprom.addresses[0];
         reportProgress(onProgress, 0,
           `Validando EEPROM na interface USB ${port.iface}, endereço 0x${firstAddress.toString(16)}.`);
-        await eeprom.read(firstAddress);
+        eeprom.probe = { address: firstAddress, value: await eeprom.read(firstAddress) };
       } catch (error) {
+        failures.push("Interface " + port.iface + ": " + (/Unable to claim interface/i.test(error.message)
+          ? "acesso indisponível para WebUSB." : error.message));
         last = error;
         await link.finish();
         if (claimed) await device.releaseInterface(port.iface).catch(() => {});
         continue;
       }
       try {
-        reportProgress(onProgress, 0, "Interface validada; lendo os contadores EEPROM.");
         return await action(eeprom);
       } finally {
         await link.finish();
@@ -419,14 +434,7 @@ async function withPrinter(device, catalog, action, onProgress = () => {}) {
   } finally {
     if (device.opened) await device.close().catch(() => {});
   }
-  const claimFailure = last instanceof Error && /Unable to claim interface/i.test(last.message);
-  const detail = claimFailure
-    ? " O Windows detectou a Epson, mas não liberou a interface USB para o WebUSB. Um driver ou outro programa pode estar ocupando o canal; a leitura da EEPROM não foi iniciada."
-    : last instanceof Error ? " Último erro: " + last.message : "";
-  throw new Error(
-    "O navegador não conseguiu abrir o canal de manutenção da Epson. Confira se a interface está disponível para WebUSB no Windows." + detail,
-    { cause: last }
-  );
+  throw new Error("Falha na comunicação USB. " + failures.join(" • "), { cause: last });
 }
 
 export class BrowserEpson {
@@ -448,7 +456,7 @@ export class BrowserEpson {
 
   async read(device, onProgress = () => {}) {
     this.#pending = null;
-    return withPrinter(device, this.catalog, async (printer) => {
+    const result = await withPrinter(device, this.catalog, async (printer) => {
       const cells = await printer.snapshot();
       let pages = null;
       let pagesError = "";
@@ -457,15 +465,12 @@ export class BrowserEpson {
       } catch (error) {
         pagesError = error instanceof Error ? error.message : String(error);
       }
-      try {
-        onProgress(100);
-      } catch {
-        // UI progress must not interrupt a printer read.
-      }
       const challenge = crypto.randomUUID();
       this.#pending = { challenge, device, cells, identity: printer.identity, expires: performance.now() + RESET_TTL };
       return { model: printer.model, pads: printer.levels(cells), pages, pagesError, challenge };
     }, onProgress);
+    if (!result.pagesError) reportProgress(onProgress, 100, "Leitura concluída.");
+    return result;
   }
 
   async reset(device, { challenge, maintenanceDone }) {

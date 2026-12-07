@@ -157,7 +157,7 @@ async function prepareWebUsb() {
     const configUrl = new URL("./index.php", location.href);
     configUrl.searchParams.set("dados", "webusb");
     const [{ BrowserEpson }, response] = await Promise.all([
-      import("./webusb.js?v=webusb-stage-debug-1"), fetch(configUrl),
+      import("./webusb.js?v=webusb-d4-2"), fetch(configUrl),
     ]);
     if (!response.ok) throw new Error("Catálogo indisponível.");
     webUsb = new BrowserEpson(navigator.usb, await response.json());
@@ -236,12 +236,10 @@ $("read").addEventListener("click", () => run(async () => {
     ? await webUsb.read(printer, (percent, detail) =>
       notice(detail ? message + " " + detail : message, "progress", percent))
     : await api("/api/read", { id: $("devices").value });
-  if (directUsb) {
-    notice(message, "progress", 100);
-    await new Promise((resolve) => requestAnimationFrame(resolve));
-  }
   renderReading(report);
-  notice("");
+  if (report.pagesError) notice("Leitura parcial. Confira o aviso no contador de páginas.", "error");
+  else if (directUsb) notice("Leitura concluída.", "success", 100);
+  else notice("");
 }));
 
 $("reset").addEventListener("click", () => {

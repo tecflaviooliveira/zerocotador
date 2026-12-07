@@ -96,6 +96,24 @@ function setup(name) {
   return { device, controller };
 }
 
+test("L3250 waits through empty USB transfers and reads the page total", async () => {
+  const { device, controller } = setup("L3250");
+  const reply = device.reply.bind(device);
+  device.reply = (socket, data) => {
+    if (socket === 2) {
+      for (let i = 0; i < 5; i++) device.replies.push(new Uint8Array());
+    }
+    reply(socket, data);
+  };
+  const progress = [];
+  const reading = await controller.read(device, value => progress.push(value));
+  assert.deepEqual(reading.pages.values, [2238]);
+  assert.equal(progress[0], 0);
+  assert.equal(progress.at(-1), 100);
+  assert.ok(progress.every((value, i) => !i || value >= progress[i - 1]));
+  assert.deepEqual(device.writes, []);
+});
+
 test("chooser, EEPROM read and verified reset using WebUSB", async () => {
   const { device, controller } = setup("L3150");
   assert.equal(await controller.choose(), device);

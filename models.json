@@ -978,25 +978,13 @@
       ],
       "page_counter": [
         [
-          788,
-          787,
-          786,
-          785
-        ],
-        [
-          792,
-          791,
-          790,
-          789
-        ],
-        [
           776,
           775,
           774,
           773
         ]
       ],
-      "page_counter_label": "Contadores de páginas"
+      "page_counter_label": "Total de páginas impressas"
     },
     "L3260": {
       "read_key": [
