@@ -25,6 +25,14 @@ function packet(socket, data, credit = 1) {
   return bytes([socket, socket, size >> 8, size & 255, credit, 0], data);
 }
 
+function reportProgress(callback, percent, detail) {
+  try {
+    callback(percent, detail);
+  } catch {
+    // UI progress must not interrupt a printer operation.
+  }
+}
+
 function candidates(configuration) {
   const result = [];
   for (const iface of configuration.interfaces) {
@@ -209,17 +217,16 @@ class Eeprom {
     ])].sort((a, b) => a - b);
     this.progressTotal = this.addresses.length + profile.page_counter.reduce((total, group) => total + group.length, 0);
     this.progressDone = 0;
+    this.cache = new Map();
     this.onProgress = onProgress;
     this.reportProgress();
   }
 
   reportProgress() {
     const percent = this.progressTotal ? Math.round(this.progressDone * 100 / this.progressTotal) : 100;
-    try {
-      this.onProgress(percent);
-    } catch {
-      // UI progress must not interrupt a printer read.
-    }
+    const current = Math.min(this.progressDone, this.progressTotal);
+    reportProgress(this.onProgress, percent,
+      `EEPROM: ${current} de ${this.progressTotal} bytes lidos.`);
   }
 
   address(address) {
@@ -230,22 +237,30 @@ class Eeprom {
   }
 
   async read(address) {
-    try {
-      const reply = await this.link.command("||", [...this.key, 0x41, 0xbe, 0xa0, ...this.address(address)]);
-      const match = /EE:([0-9a-f]{2}|[0-9a-f]{4})([0-9a-f]{2});/i.exec(reply);
-      if (!match || parseInt(match[1], 16) !== address) {
-        throw new Error("A impressora não retornou uma leitura válida da EEPROM (0x" + address.toString(16) + ").");
-      }
-      return parseInt(match[2], 16);
-    } finally {
-      this.progressDone++;
-      this.reportProgress();
+    if (this.cache.has(address)) return this.cache.get(address);
+    const reply = await this.link.command("||", [...this.key, 0x41, 0xbe, 0xa0, ...this.address(address)]);
+    const match = /EE:([0-9a-f]{2}|[0-9a-f]{4})([0-9a-f]{2});/i.exec(reply);
+    if (!match || parseInt(match[1], 16) !== address) {
+      const response = reply.trim() ? " Resposta recebida: " + JSON.stringify(reply.slice(0, 100))
+        : " A Epson não respondeu à consulta EEPROM.";
+      throw new Error("A impressora não retornou uma leitura válida da EEPROM (0x" +
+        address.toString(16) + ")." + response);
     }
+    const value = parseInt(match[2], 16);
+    this.cache.set(address, value);
+    this.progressDone++;
+    this.reportProgress();
+    return value;
   }
 
   async writeVerified(address, value) {
-    const reply = await this.link.command("||",
-      [...this.key, 0x42, 0xbd, 0x21, ...this.address(address), value, ...this.writeKey]);
+    let reply;
+    try {
+      reply = await this.link.command("||",
+        [...this.key, 0x42, 0xbd, 0x21, ...this.address(address), value, ...this.writeKey]);
+    } finally {
+      this.cache.delete(address);
+    }
     if (!reply.includes(":OK;") || reply.includes(":NA;") || await this.read(address) !== value) {
       throw new Error("A impressora não confirmou a gravação na EEPROM.");
     }
@@ -329,6 +344,7 @@ async function withPrinter(device, catalog, action, onProgress = () => {}) {
   if (!device || device.vendorId !== VENDOR) throw new Error("Selecione uma impressora Epson.");
   let last;
   try {
+    reportProgress(onProgress, 0, "Abrindo dispositivo USB.");
     try {
       await device.open();
     } catch (error) {
@@ -338,22 +354,34 @@ async function withPrinter(device, catalog, action, onProgress = () => {}) {
     if (!device.configuration) {
       const configuration = device.configurations.find((config) => candidates(config).length);
       if (!configuration) throw new Error("A Epson não expôs uma interface USB compatível.");
+      reportProgress(onProgress, 0, "Preparando a interface USB.");
       await device.selectConfiguration(configuration.configurationValue);
     }
     const ports = candidates(device.configuration);
     if (!ports.length) throw new Error("A Epson não expôs uma interface USB compatível.");
-    for (const port of ports) {
+    for (const [index, port] of ports.entries()) {
       let link;
       let claimed = false;
       let identity;
       let reported;
       try {
-        await device.claimInterface(port.iface);
+        reportProgress(onProgress, 0, `Reservando interface USB ${index + 1} de ${ports.length}.`);
+        const claimPending = device.claimInterface(port.iface);
+        const claimTimeout = Symbol("claim timeout");
+        if (await deadline(claimPending, 8000, claimTimeout) === claimTimeout) {
+          claimPending.then(() => device.releaseInterface(port.iface).catch(() => {})).catch(() => {});
+          throw new Error(`A interface USB ${port.iface} não respondeu em 8 segundos.`);
+        }
         claimed = true;
         const active = device.configuration.interfaces.find((entry) => entry.interfaceNumber === port.iface);
-        if (active.alternate.alternateSetting !== port.alt) await device.selectAlternateInterface(port.iface, port.alt);
+        if (active.alternate.alternateSetting !== port.alt) {
+          reportProgress(onProgress, 0, `Configurando interface USB ${port.iface}.`);
+          await device.selectAlternateInterface(port.iface, port.alt);
+        }
         link = new D4(new UsbPipe(device, port));
+        reportProgress(onProgress, 0, "Iniciando o canal de manutenção Epson.");
         await link.open();
+        reportProgress(onProgress, 0, "Identificando a impressora pelo USB.");
         identity = await link.command("di", [1], 4);
         reported = /\bMDL:\s*([^;\r\n]+);/i.exec(identity)?.[1];
         if (!/\bMFG:\s*(?:SEIKO\s+)?EPSON\s*;/i.test(identity) || !reported) {
@@ -365,9 +393,23 @@ async function withPrinter(device, catalog, action, onProgress = () => {}) {
         if (claimed) await device.releaseInterface(port.iface);
         continue;
       }
+      let eeprom;
       try {
         const [model, profile] = matchModel(catalog, reported.trim());
-        return await action(new Eeprom(link, model, profile, identity, onProgress));
+        eeprom = new Eeprom(link, model, profile, identity, onProgress);
+        const firstAddress = eeprom.addresses[0];
+        reportProgress(onProgress, 0,
+          `Validando EEPROM na interface USB ${port.iface}, endereço 0x${firstAddress.toString(16)}.`);
+        await eeprom.read(firstAddress);
+      } catch (error) {
+        last = error;
+        await link.finish();
+        if (claimed) await device.releaseInterface(port.iface).catch(() => {});
+        continue;
+      }
+      try {
+        reportProgress(onProgress, 0, "Interface validada; lendo os contadores EEPROM.");
+        return await action(eeprom);
       } finally {
         await link.finish();
         // Release the interface so a pending bulk read cannot hold device.close() open.
@@ -377,8 +419,12 @@ async function withPrinter(device, catalog, action, onProgress = () => {}) {
   } finally {
     if (device.opened) await device.close().catch(() => {});
   }
+  const claimFailure = last instanceof Error && /Unable to claim interface/i.test(last.message);
+  const detail = claimFailure
+    ? " O Windows detectou a Epson, mas não liberou a interface USB para o WebUSB. Um driver ou outro programa pode estar ocupando o canal; a leitura da EEPROM não foi iniciada."
+    : last instanceof Error ? " Último erro: " + last.message : "";
   throw new Error(
-    "O navegador não conseguiu abrir o canal de manutenção da Epson. Confira se a interface está disponível para WebUSB no Windows.",
+    "O navegador não conseguiu abrir o canal de manutenção da Epson. Confira se a interface está disponível para WebUSB no Windows." + detail,
     { cause: last }
   );
 }
@@ -393,6 +439,10 @@ export class BrowserEpson {
 
   async choose() {
     this.#pending = null;
+    if (this.usb.getDevices) {
+      const approved = (await this.usb.getDevices()).filter((device) => device.vendorId === VENDOR);
+      if (approved.length === 1) return approved[0];
+    }
     return this.usb.requestDevice({ filters: [{ vendorId: VENDOR }] });
   }
 
