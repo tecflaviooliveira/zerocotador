@@ -10,6 +10,8 @@ O navegador no PC da impressora executa a comunicação WebUSB. O PHP da hospeda
 
 No Windows, a interface usada para a manutenção precisa estar acessível via WinUSB. A instalação do driver USBPRINT, mesmo com uma fila funcionando, não garante acesso ao WebUSB. Trocar o driver da mesma interface pode afetar a impressão. Consulte [os requisitos do WebUSB no Windows](https://developer.chrome.com/docs/capabilities/build-for-webusb).
 
+Se o Chrome listar a impressora, mas não conseguir acessar as interfaces WebUSB, use o conector local com o painel online: feche os programas Epson e trabalhos de impressão, execute **Iniciar-Conector.cmd**, informe a URL HTTPS completa do painel (por exemplo, `https://seu-site/web/`) e mantenha a janela aberta. O conector abrirá o painel com uma autorização temporária e fará a comunicação pelo driver USBPRINT do Windows, sem trocar o driver da impressora.
+
 Para atualizar o ZIP após alterar o projeto, execute **php empacotar.php**. Para conferir a página localmente, extraia o ZIP e execute **php -S 127.0.0.1:8780 -t pasta-extraida**. Abra **http://127.0.0.1:8780/** no navegador.
 
 ## Aplicativo local anterior

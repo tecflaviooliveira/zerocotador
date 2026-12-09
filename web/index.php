@@ -7,7 +7,7 @@ header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
 header('Referrer-Policy: no-referrer');
 header('Permissions-Policy: usb=(self)');
-header("Content-Security-Policy: default-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+header("Content-Security-Policy: default-src 'self'; connect-src 'self' http://127.0.0.1:8766; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
 
 if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
     header('Allow: GET, HEAD');
@@ -55,7 +55,7 @@ echo strtr(file_get_contents($template), [
     'Epson Reset Local' => 'Epson Reset Online',
     'Painel local de manutenção' => 'Painel online de manutenção',
     'name="epson-mode" content="local"' => 'name="epson-mode" content="webusb"',
-    'src="./app.js"' => 'src="./app.js?v=webusb-page-sum-2"',
+    'src="./app.js"' => 'src="./app.js?v=connector-bridge-1"',
     'href="./app.css"' => 'href="./app.css?v=webusb-reset-pulse-2"',
     'Verificando serviço local' => 'Aguardando impressora',
     'Windows · USBPRINT' => 'USB pelo navegador',

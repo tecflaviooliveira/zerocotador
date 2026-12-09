@@ -3,7 +3,12 @@
 const $ = (id) => document.getElementById(id);
 const formatter = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 const confirmDialog = $("confirm");
-const directUsb = document.querySelector('meta[name="epson-mode"]').content === "webusb";
+const connectorMatch = /^#conector=([A-Za-z0-9_-]{43})$/.exec(location.hash);
+const connectorToken = connectorMatch?.[1] || "";
+const connectorBase = connectorToken ? "http://127.0.0.1:8766" : "";
+const directUsb = document.querySelector('meta[name="epson-mode"]').content === "webusb" && !connectorToken;
+
+if (connectorMatch) history.replaceState(null, "", location.pathname + location.search);
 
 let session;
 let report;
@@ -14,17 +19,20 @@ let printer;
 
 async function api(path, payload) {
   const options = { cache: "no-store", headers: {} };
+  if (connectorToken) options.headers["X-Local-Token"] = connectorToken;
   if (payload) {
     options.method = "POST";
     options.headers["Content-Type"] = "application/json";
-    options.headers["X-Local-Token"] = session.token;
+    if (!connectorToken) options.headers["X-Local-Token"] = session.token;
     options.body = JSON.stringify(payload);
   }
   let response;
   try {
-    response = await fetch(path, options);
+    response = await fetch(connectorBase + path, options);
   } catch {
-    throw new Error("O serviço local está indisponível. Abra Iniciar.cmd e recarregue o painel.");
+    throw new Error(connectorToken
+      ? "O conector local está indisponível. Abra Iniciar-Conector.cmd, mantenha a janela aberta e recarregue o painel."
+      : "O serviço local está indisponível. Abra Iniciar.cmd e recarregue o painel.");
   }
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || "A operação não pôde ser concluída.");
