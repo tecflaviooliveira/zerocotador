@@ -11,7 +11,8 @@ try {
   if (connectorToken) sessionStorage.setItem(sessionKey, connectorToken);
   else connectorToken = sessionStorage.getItem(sessionKey) || "";
 } catch { /* A sessão atual também funciona sem armazenamento. */ }
-const connectorBase = connectorToken ? "http://127.0.0.1:8766" : "";
+const windowsBase = "http://127.0.0.1:8766";
+const connectorBase = connectorToken ? windowsBase : "";
 const directUsb = document.querySelector('meta[name="epson-mode"]').content === "webusb" && !connectorToken;
 
 if (connectorMatch) history.replaceState(null, "", location.pathname + location.search);
@@ -45,6 +46,7 @@ async function api(path, payload) {
       : "O serviço local está indisponível. Abra Iniciar.cmd e recarregue o painel.");
   }
   if (connectorToken && response.status === 403) {
+    if (path === "/api/session" && !connectorMatch) await connectThroughWindows();
     throw new Error("A sessão terminou. Abra o painel novamente pelo Iniciar-Conector.cmd.");
   }
   const result = await response.json();
@@ -92,7 +94,10 @@ async function run(task) {
     await task();
   } catch (error) {
     if (directUsb && /indisponível para WebUSB|claim interface/i.test(error.message)) {
-      connectThroughWindows();
+      if (!await connectThroughWindows()) {
+        notice("O navegador não conseguiu acessar a USB. Execute Iniciar-Conector.cmd, informe " +
+          location.origin + location.pathname + " e mantenha a janela aberta. Permita o acesso à rede local no navegador.", "error");
+      }
       return;
     }
     notice(error.message, "error");
@@ -223,8 +228,8 @@ function chooseUsb() {
     try {
       sessionStorage.setItem(selectionKey, printer.productId.toString(16).toUpperCase().padStart(4, "0"));
     } catch { /* A lista continua disponível para seleção manual. */ }
-    if (/Windows/i.test(navigator.userAgent)) connectThroughWindows();
-    else await readCounters();
+    if (/Windows/i.test(navigator.userAgent) && await connectThroughWindows()) return;
+    await readCounters();
   });
 }
 
@@ -388,8 +393,21 @@ $("confirm-form").addEventListener("submit", (event) => {
   });
 });
 
-function connectThroughWindows() {
-  location.assign("http://127.0.0.1:8766/");
+async function connectThroughWindows() {
+  // An online connector rejects anonymous sessions but permits its configured
+  // panel to read this response. Only a top-level visit can renew the token.
+  try {
+    const response = await fetch(windowsBase + "/api/session", {
+      cache: "no-store", targetAddressSpace: "loopback", redirect: "error",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (response.status !== 403 ||
+        (await response.json()).error !== "Abra o painel pelo Conector Epson no Windows.") return false;
+  } catch {
+    return false;
+  }
+  location.assign(windowsBase + "/");
+  return true;
 }
 
 if (connectorToken) {
