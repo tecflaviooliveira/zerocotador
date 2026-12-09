@@ -40,11 +40,11 @@ async function api(path, payload) {
     response = await fetch(connectorBase + path, options);
   } catch {
     throw new Error(connectorToken
-      ? "Confira se Iniciar-Conector.cmd está aberto e se o navegador permite acesso local. Use Conectar pelo Windows para renovar a conexão."
+      ? "Confira se Iniciar-Conector.cmd está aberto e se o navegador permite acesso local."
       : "O serviço local está indisponível. Abra Iniciar.cmd e recarregue o painel.");
   }
   if (connectorToken && response.status === 403) {
-    throw new Error("A sessão terminou. Clique em Conectar pelo Windows para abrir uma nova sessão.");
+    throw new Error("A sessão terminou. Abra o painel novamente pelo Iniciar-Conector.cmd.");
   }
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || "A operação não pôde ser concluída.");
@@ -91,7 +91,7 @@ async function run(task) {
     await task();
   } catch (error) {
     if (directUsb && /indisponível para WebUSB|claim interface/i.test(error.message)) {
-      notice("Clique em Conectar pelo Windows para acessar a impressora.", "error");
+      connectThroughWindows();
       return;
     }
     notice(error.message, "error");
@@ -362,17 +362,9 @@ function connectThroughWindows() {
   location.assign("http://127.0.0.1:8766/");
 }
 
-if (connectorToken || directUsb) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "button secondary";
-  button.textContent = "Conectar pelo Windows";
-  button.onclick = connectThroughWindows;
-  $("device-empty").before(button);
-  if (connectorToken) {
-    document.querySelector("footer span:last-child").textContent = "Windows · USBPRINT";
-    document.title = "Epson Reset Online · Windows";
-  }
+if (connectorToken) {
+  document.querySelector("footer span:last-child").textContent = "Windows · USBPRINT";
+  document.title = "Epson Reset Online · Windows";
 }
 
 if (directUsb) {
