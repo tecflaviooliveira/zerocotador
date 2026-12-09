@@ -5,6 +5,7 @@ const formatter = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 const confirmDialog = $("confirm");
 const connectorMatch = /^#conector=([A-Za-z0-9_-]{43})$/.exec(location.hash);
 const sessionKey = "epson.connector." + location.pathname;
+const selectionKey = sessionKey + ".printer";
 let connectorToken = connectorMatch?.[1] || "";
 try {
   if (connectorToken) sessionStorage.setItem(sessionKey, connectorToken);
@@ -159,7 +160,19 @@ async function scan() {
     const selected = $("devices").value;
     clearReading();
     const result = await api("/api/devices");
-    showDevices(result.devices, selected);
+    let requestedPid;
+    if (connectorToken) {
+      try {
+        requestedPid = sessionStorage.getItem(selectionKey);
+        sessionStorage.removeItem(selectionKey);
+      } catch { /* A lista continua disponível para seleção manual. */ }
+    }
+    const matches = requestedPid ? result.devices.filter(device => device.pid === requestedPid) : [];
+    showDevices(result.devices, matches.length === 1 ? matches[0].id : selected);
+    if (requestedPid && matches.length !== 1 && result.devices.length) {
+      $("devices").selectedIndex = -1;
+      notice("Selecione a impressora na lista do Windows.");
+    }
     if (connectorToken) $("scan").textContent = "Atualizar impressoras";
   });
 }
@@ -200,6 +213,10 @@ function chooseUsb() {
     }
     showDevices([{ id: "webusb", name: printer.productName || "Epson USB",
       pid: printer.productId.toString(16).toUpperCase().padStart(4, "0") }], "webusb");
+    try {
+      sessionStorage.setItem(selectionKey, printer.productId.toString(16).toUpperCase().padStart(4, "0"));
+    } catch { /* A lista continua disponível para seleção manual. */ }
+    connectThroughWindows();
   });
 }
 
