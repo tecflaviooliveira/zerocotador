@@ -123,11 +123,7 @@ function serveBridge(string $address, string $state, string $accessToken, string
         && ($_SERVER['HTTP_SEC_FETCH_DEST'] ?? '') === 'document') {
         [$panel, $allowed] = hostedSite(getenv('EPSON_PANEL_URL') ?: $site . '/web/');
         if ($allowed === $site) {
-            header('Content-Type: text/html; charset=utf-8');
-            $link = htmlspecialchars($panel . '#conector=' . $accessToken, ENT_QUOTES, 'UTF-8');
-            echo '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Conector Epson</title>'
-                . '<h1>Conector Epson para Windows</h1><p>Abra o painel autorizado para usar a impressora USB.</p>'
-                . '<a rel="noreferrer" href="' . $link . '">Conectar ao painel em ' . htmlspecialchars($site) . '</a></html>';
+            header("Location: $panel#conector=$accessToken", true, 303);
             return;
         }
     }

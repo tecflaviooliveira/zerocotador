@@ -90,7 +90,7 @@ async function run(task) {
     await task();
   } catch (error) {
     if (directUsb && /indisponível para WebUSB|claim interface/i.test(error.message)) {
-      showWindowsConnection();
+      notice("Clique em Conectar pelo Windows para acessar a impressora.", "error");
       return;
     }
     notice(error.message, "error");
@@ -341,14 +341,8 @@ $("confirm-form").addEventListener("submit", (event) => {
   });
 });
 
-function showWindowsConnection() {
-  const dialog = document.createElement("dialog");
-  dialog.setAttribute("aria-label", "Conectar pelo Windows");
-  dialog.innerHTML = '<h2>Conectar pelo Windows</h2><p>Para usar a L365 com o driver de impressão, abra Iniciar-Conector.cmd no computador da impressora e informe o endereço deste painel. Se o conector já estiver aberto, continue abaixo.</p><p>Na próxima tela, clique em Conectar ao painel. Se o navegador pedir acesso local, escolha Permitir.</p><div class="dialog-actions"><button class="button secondary">Cancelar</button><a class="button primary" href="http://127.0.0.1:8766/">Abrir conector</a></div>';
-  dialog.querySelector("button").onclick = () => dialog.close();
-  dialog.onclose = () => dialog.remove();
-  document.body.append(dialog);
-  dialog.showModal();
+function connectThroughWindows() {
+  location.assign("http://127.0.0.1:8766/");
 }
 
 if (connectorToken || directUsb) {
@@ -356,7 +350,7 @@ if (connectorToken || directUsb) {
   button.type = "button";
   button.className = "button secondary";
   button.textContent = "Conectar pelo Windows";
-  button.onclick = showWindowsConnection;
+  button.onclick = connectThroughWindows;
   $("device-empty").before(button);
   if (connectorToken) {
     document.querySelector("footer span:last-child").textContent = "Windows · USBPRINT";
