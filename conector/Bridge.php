@@ -118,6 +118,19 @@ function serveBridge(string $address, string $state, string $accessToken, string
         reply(403, ['error' => 'Use o endereço local aberto pelo conector.']);
         return;
     }
+    // Only a top-level visit can reopen the panel chosen at connector startup.
+    if ($site !== '' && $path === '/' && $method === 'GET'
+        && ($_SERVER['HTTP_SEC_FETCH_DEST'] ?? '') === 'document') {
+        [$panel, $allowed] = hostedSite(getenv('EPSON_PANEL_URL') ?: $site . '/web/');
+        if ($allowed === $site) {
+            header('Content-Type: text/html; charset=utf-8');
+            $link = htmlspecialchars($panel . '#conector=' . $accessToken, ENT_QUOTES, 'UTF-8');
+            echo '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Conector Epson</title>'
+                . '<h1>Conector Epson para Windows</h1><p>Abra o painel autorizado para usar a impressora USB.</p>'
+                . '<a rel="noreferrer" href="' . $link . '">Conectar ao painel em ' . htmlspecialchars($site) . '</a></html>';
+            return;
+        }
+    }
     if ($site !== '' && $origin === $site) {
         header("Access-Control-Allow-Origin: $site");
         header('Vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers');

@@ -4,7 +4,12 @@ const $ = (id) => document.getElementById(id);
 const formatter = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 const confirmDialog = $("confirm");
 const connectorMatch = /^#conector=([A-Za-z0-9_-]{43})$/.exec(location.hash);
-const connectorToken = connectorMatch?.[1] || "";
+const sessionKey = "epson.connector." + location.pathname;
+let connectorToken = connectorMatch?.[1] || "";
+try {
+  if (connectorToken) sessionStorage.setItem(sessionKey, connectorToken);
+  else connectorToken = sessionStorage.getItem(sessionKey) || "";
+} catch { /* A sessão atual também funciona sem armazenamento. */ }
 const connectorBase = connectorToken ? "http://127.0.0.1:8766" : "";
 const directUsb = document.querySelector('meta[name="epson-mode"]').content === "webusb" && !connectorToken;
 
@@ -34,8 +39,11 @@ async function api(path, payload) {
     response = await fetch(connectorBase + path, options);
   } catch {
     throw new Error(connectorToken
-      ? "Não foi possível acessar o conector local. Permita o acesso à rede local/loopback no aviso do Chrome. Se já negou, altere a permissão deste site e tente novamente."
+      ? "Confira se Iniciar-Conector.cmd está aberto e se o navegador permite acesso local. Use Conectar pelo Windows para renovar a conexão."
       : "O serviço local está indisponível. Abra Iniciar.cmd e recarregue o painel.");
+  }
+  if (connectorToken && response.status === 403) {
+    throw new Error("A sessão terminou. Clique em Conectar pelo Windows para abrir uma nova sessão.");
   }
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || "A operação não pôde ser concluída.");
@@ -81,6 +89,10 @@ async function run(task) {
   try {
     await task();
   } catch (error) {
+    if (directUsb && /indisponível para WebUSB|claim interface/i.test(error.message)) {
+      showWindowsConnection();
+      return;
+    }
     notice(error.message, "error");
   } finally {
     busy = false;
@@ -148,6 +160,7 @@ async function scan() {
     clearReading();
     const result = await api("/api/devices");
     showDevices(result.devices, selected);
+    if (connectorToken) $("scan").textContent = "Atualizar impressoras";
   });
 }
 
@@ -327,6 +340,29 @@ $("confirm-form").addEventListener("submit", (event) => {
     }
   });
 });
+
+function showWindowsConnection() {
+  const dialog = document.createElement("dialog");
+  dialog.setAttribute("aria-label", "Conectar pelo Windows");
+  dialog.innerHTML = '<h2>Conectar pelo Windows</h2><p>Para usar a L365 com o driver de impressão, abra Iniciar-Conector.cmd no computador da impressora e informe o endereço deste painel. Se o conector já estiver aberto, continue abaixo.</p><p>Na próxima tela, clique em Conectar ao painel. Se o navegador pedir acesso local, escolha Permitir.</p><div class="dialog-actions"><button class="button secondary">Cancelar</button><a class="button primary" href="http://127.0.0.1:8766/">Abrir conector</a></div>';
+  dialog.querySelector("button").onclick = () => dialog.close();
+  dialog.onclose = () => dialog.remove();
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
+if (connectorToken || directUsb) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "button secondary";
+  button.textContent = "Conectar pelo Windows";
+  button.onclick = showWindowsConnection;
+  $("device-empty").before(button);
+  if (connectorToken) {
+    document.querySelector("footer span:last-child").textContent = "Windows · USBPRINT";
+    document.title = "Epson Reset Online · Windows";
+  }
+}
 
 if (directUsb) {
   prepareWebUsb();

@@ -28,6 +28,7 @@ function startConnector(): void
     $accessToken = token();
     putenv("EPSON_PHP_STATE=$state");
     putenv("EPSON_PHP_ORIGIN=$site");
+    putenv("EPSON_PANEL_URL=$url");
     putenv("EPSON_PHP_TOKEN=$accessToken");
 
     $command = [PHP_BINARY, '-n', '-d', 'extension_dir=ext', '-d', 'extension=ffi', '-d', 'ffi.enable=1',
