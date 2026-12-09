@@ -50,6 +50,11 @@ function modelNames(): array
     return array_values($names);
 }
 
+final class UsbIdentification
+{
+    public function __construct(public readonly string $model) {}
+}
+
 final class Epson
 {
     public readonly array $targets;
@@ -99,14 +104,19 @@ final class Epson
         $this->addresses = $addresses;
     }
 
-    public static function identify(D4 $link): self
+    public static function identify(D4 $link): self|UsbIdentification
     {
         $identity = $link->command('di', "\x01", 4);
         if (!preg_match('/\bMFG:\s*(?:SEIKO\s+)?EPSON\s*;/i', $identity)
             || !preg_match('/\bMDL:\s*([^;\r\n]+);/i', $identity, $reported)) {
             throw new PrinterError('A impressora não confirmou fabricante e modelo pelo canal de serviço.');
         }
-        [$model, $profile] = resolveModel(trim(iconv('ISO-8859-1', 'UTF-8', $reported[1])));
+        $name = trim(iconv('ISO-8859-1', 'UTF-8', $reported[1]));
+        $key = modelKey($name);
+        if (in_array($key, profiles()['usbOnly'], true)) {
+            return new UsbIdentification($key);
+        }
+        [$model, $profile] = resolveModel($name);
         return new self($link, $model, $profile, base64_encode($identity));
     }
 

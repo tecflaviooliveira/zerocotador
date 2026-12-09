@@ -149,6 +149,7 @@ async function scan() {
     if (!session) {
       session = await api("/api/session");
       if (Array.isArray(session.models)) {
+        $("usb-only").textContent = (session.usbOnly || []).join(", ");
         const items = session.models.map((name) => {
           const entry = document.createElement("li");
           entry.textContent = name;
@@ -238,7 +239,7 @@ async function prepareWebUsb() {
     const configUrl = new URL("./index.php", location.href);
     configUrl.searchParams.set("dados", "webusb");
     const [{ BrowserEpson }, response] = await Promise.all([
-      import("./webusb.js?v=webusb-page-sum-1"), fetch(configUrl),
+      import("./webusb.js?v=usb-models-2"), fetch(configUrl),
     ]);
     if (!response.ok) throw new Error("Catálogo indisponível.");
     webUsb = new BrowserEpson(navigator.usb, await response.json());
@@ -290,6 +291,7 @@ function renderReading(data) {
   $("device-model").hidden = false;
   const selected = $("devices").selectedOptions[0];
   if (selected) selected.textContent = "Epson " + data.model;
+  if (data.usbOnly) return;
   $("counter-empty").hidden = true;
   $("reading").hidden = false;
   $("pages-label").textContent = "Contador de páginas";
@@ -328,14 +330,15 @@ $("devices").addEventListener("change", () => {
 
 $("read").addEventListener("click", () => run(async () => {
   clearReading();
-  const message = "Lendo a EEPROM pela USB. Aguarde.";
+  const message = "Identificando a impressora pela USB. Aguarde.";
   notice(message);
   report = directUsb
     ? await webUsb.read(printer, (_percent, detail) =>
       notice(detail ? message + " " + detail : message))
     : await api("/api/read", { id: $("devices").value });
   renderReading(report);
-  if (report.pagesError) notice("Leitura parcial. Confira o aviso no contador de páginas.", "error");
+  if (report.usbOnly) notice("Epson " + report.model + " identificada pela USB. Leitura de contadores e reset indisponíveis para este modelo.");
+  else if (report.pagesError) notice("Leitura parcial. Confira o aviso no contador de páginas.", "error");
   else if (directUsb) notice("Leitura concluída.", "success");
   else notice("");
 }));

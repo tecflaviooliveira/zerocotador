@@ -417,12 +417,16 @@ async function withPrinter(device, catalog, action, onProgress = () => {}) {
       }
       let eeprom;
       try {
-        const [model, profile] = matchModel(catalog, reported.trim());
-        eeprom = new Eeprom(link, model, profile, identity, onProgress);
-        const firstAddress = eeprom.addresses[0];
-        reportProgress(onProgress, 0,
-          `Validando EEPROM na interface USB ${port.iface}, endereço 0x${firstAddress.toString(16)}.`);
-        eeprom.probe = { address: firstAddress, value: await eeprom.read(firstAddress) };
+        const key = modelKey(reported.trim());
+        if (catalog.usbOnly?.includes(key)) {
+          eeprom = { model: key, usbOnly: true, challenge: null };
+        } else {
+          eeprom = new Eeprom(link, ...matchModel(catalog, reported.trim()), identity, onProgress);
+          const firstAddress = eeprom.addresses[0];
+          reportProgress(onProgress, 0,
+            `Validando EEPROM na interface USB ${port.iface}, endereço 0x${firstAddress.toString(16)}.`);
+          eeprom.probe = { address: firstAddress, value: await eeprom.read(firstAddress) };
+        }
       } catch (error) {
         failures.push("Interface " + port.iface + ": " + (/Unable to claim interface/i.test(error.message)
           ? "acesso indisponível para WebUSB." : error.message));
@@ -461,6 +465,7 @@ export class BrowserEpson {
   async read(device, onProgress = () => {}) {
     this.#pending = null;
     const result = await withPrinter(device, this.catalog, async (printer) => {
+      if (printer.usbOnly) return printer;
       const cells = await printer.snapshot();
       let pages = null;
       let pagesError = "";
@@ -473,7 +478,7 @@ export class BrowserEpson {
       this.#pending = { challenge, device, cells, identity: printer.identity, expires: performance.now() + RESET_TTL };
       return { model: printer.model, pads: printer.levels(cells), pages, pagesError, challenge };
     }, onProgress);
-    if (!result.pagesError) reportProgress(onProgress, 100, "Leitura concluída.");
+    if (!result.usbOnly && !result.pagesError) reportProgress(onProgress, 100, "Leitura concluída.");
     return result;
   }
 

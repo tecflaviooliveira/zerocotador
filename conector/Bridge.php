@@ -37,7 +37,12 @@ final class BridgeActions
 
     public function read(string $id): array
     {
-        return $this->usb->withPrinter($id, function (Epson $device) use ($id): array {
+        return $this->usb->withPrinter($id, function (Epson|UsbIdentification $device) use ($id): array {
+            if ($device instanceof UsbIdentification) {
+                $file = $this->file($id);
+                if (is_file($file)) unlink($file);
+                return ['model' => $device->model, 'usbOnly' => true, 'challenge' => null];
+            }
             $snapshot = $device->snapshot();
             $pages = null;
             $pagesError = false;
@@ -72,8 +77,8 @@ final class BridgeActions
         if (!unlink($file)) {
             throw new PrinterError('Não foi possível validar a confirmação de uso único.');
         }
-        return $this->usb->withPrinter($id, function (Epson $device) use ($record): array {
-            if ($device->model !== $record['model'] || $device->identity !== $record['identity']) {
+        return $this->usb->withPrinter($id, function (Epson|UsbIdentification $device) use ($record): array {
+            if ($device instanceof UsbIdentification || $device->model !== $record['model'] || $device->identity !== $record['identity']) {
                 throw new PrinterError('A identidade da impressora mudou. Leia os contadores novamente.');
             }
             $snapshot = $device->snapshot();
@@ -163,7 +168,7 @@ function serveBridge(string $address, string $state, string $accessToken, string
     }
     if ($path === '/api/session') {
         reply(200, $site !== '' ? ['backupFolder' => BACKUP_LABEL] : [
-            'backupFolder' => backupFolder(), 'token' => $accessToken, 'models' => modelNames(),
+            'backupFolder' => backupFolder(), 'token' => $accessToken, 'models' => modelNames(), 'usbOnly' => profiles()['usbOnly'],
         ]);
         return;
     }

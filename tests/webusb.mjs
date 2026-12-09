@@ -155,3 +155,16 @@ test("partially applied reset is recovered during the same USB session", async (
   assert.deepEqual(device.cells, previous);
   assert.equal(device.opened, false);
 });
+
+test("USB identification for the requested Epson models", async () => {
+  for (const model of "L110 L120 L121 L130 L200 L210 L220 L300 L310 L350 L355 L365 L375 L380 L395 L396 L455 L475 L495 L555 L565 L575 L3110 L3150 L3160 L4150 L4160 L5190 L1210 L1250 L3210 L3250 L3251 L3260 L4260 L5290 L800 L805 L810 L850 L1300 L1800 L8050 L18050 M100 M105 M200 M205 M1100 M1120 M2140".split(" ")) {
+    const { device, controller } = setup(catalog.models[model] ? model : "L365");
+    device.model = model;
+    const result = await controller.read(device);
+    assert.equal(result.model, model);
+    if (catalog.models[model]) assert.ok(result.challenge);
+    else assert.deepEqual(result, { model, usbOnly: true, challenge: null });
+    assert.deepEqual(device.writes, []);
+    assert.equal(device.opened, false);
+  }
+});

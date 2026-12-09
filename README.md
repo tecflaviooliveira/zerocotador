@@ -28,6 +28,12 @@ O iniciador **Iniciar.cmd** oferece o modo local do projeto em **http://127.0.0.
 
 Se a gravação falhar, o painel tenta recuperar os valores anteriores enquanto a sessão USB estiver disponível. A mensagem informa quando o estado ficou incerto.
 
+## Identificação USB
+
+Clique em **Ler contadores** para identificar a impressora pelo mesmo canal USB da L365. O navegador e o conector Windows consultam o modelo informado pela impressora. Cada família mantém seu próprio perfil de manutenção.
+
+Os modelos L121, L200, L380, L396, L495, L575, L3160, L4150, L5190, L1210, L5290, L8050, L18050, M1100, M1120, M2140 permitem somente identificação USB. O painel mostra o modelo e encerra a sessão sem acessar a EEPROM. A leitura de contadores e o reset dependem de um perfil específico.
+
 ## Contadores e compatibilidade
 
 - O reset segue **Waste ink pad counter** dos guias L395 e L800 da pasta de referência. Quando o perfil fornece dados de páginas, o painel mostra a leitura para consulta. Nos modelos com múltiplos registros, o painel exibe os valores individuais.

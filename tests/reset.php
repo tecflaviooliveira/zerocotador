@@ -113,6 +113,13 @@ try {
     $id = str_repeat('a', 24);
     $usb = new SimulatedUsb('L3150');
     $bridge = new BridgeActions(new SimulatedBackend($usb), $folder, $folder);
+    foreach (profiles()['usbOnly'] as $model) {
+        $usb->model = $model;
+        $result = $bridge->read($id);
+        check($result === ['model' => $model, 'usbOnly' => true, 'challenge' => null], $model);
+        check(!$usb->writes, 'Identificação gravou na impressora.');
+    }
+    $usb->model = 'L3150';
     $initial = $usb->cells;
     $read = $bridge->read($id);
     check($read['pads'][0]['value'] === 11777, 'Peso do contador incorreto.');

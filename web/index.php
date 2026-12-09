@@ -55,11 +55,12 @@ echo strtr(file_get_contents($template), [
     'Epson Reset Local' => 'Epson Reset Online',
     'Painel local de manutenção' => 'Painel online de manutenção',
     'name="epson-mode" content="local"' => 'name="epson-mode" content="webusb"',
-    'src="./app.js"' => 'src="./app.js?v=windows-reconnect-8"',
+    'src="./app.js"' => 'src="./app.js?v=usb-models-2"',
     'href="./app.css"' => 'href="./app.css?v=webusb-reset-pulse-2"',
     'Verificando serviço local' => 'Aguardando impressora',
     'Windows · USBPRINT' => 'USB pelo navegador',
     ' O reset grava os contadores e salva um backup local da EEPROM.' => '',
     '<small id="model-count"></small>' => '<small id="model-count">(' . count($names) . ')</small>',
+    '<span id="usb-only"></span>' => '<span id="usb-only">' . htmlspecialchars(implode(', ', $profiles['usbOnly'] ?? [])) . '</span>',
     '<!-- lista-modelos -->' => $items,
 ]);
