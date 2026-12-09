@@ -302,11 +302,19 @@ function renderReading(data) {
   renderPads(data.pads);
 }
 
-$("scan").addEventListener("click", () => {
-  if (windowsScanComplete) {
+function restartPanel() {
+  try {
     sessionStorage.removeItem(sessionKey);
     sessionStorage.removeItem(selectionKey);
-    location.reload();
+  } catch { /* O painel também pode ser reiniciado sem armazenamento. */ }
+  location.reload();
+}
+
+$("reset-complete").addEventListener("close", restartPanel);
+
+$("scan").addEventListener("click", () => {
+  if (windowsScanComplete) {
+    restartPanel();
     return;
   }
   if (directUsb) chooseUsb();
