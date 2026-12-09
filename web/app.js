@@ -19,7 +19,10 @@ let printer;
 
 async function api(path, payload) {
   const options = { cache: "no-store", headers: {} };
-  if (connectorToken) options.headers["X-Local-Token"] = connectorToken;
+  if (connectorToken) {
+    options.headers["X-Local-Token"] = connectorToken;
+    options.targetAddressSpace = "loopback";
+  }
   if (payload) {
     options.method = "POST";
     options.headers["Content-Type"] = "application/json";
@@ -31,7 +34,7 @@ async function api(path, payload) {
     response = await fetch(connectorBase + path, options);
   } catch {
     throw new Error(connectorToken
-      ? "O conector local está indisponível. Abra Iniciar-Conector.cmd, mantenha a janela aberta e recarregue o painel."
+      ? "Não foi possível acessar o conector local. Permita o acesso à rede local/loopback no aviso do Chrome. Se já negou, altere a permissão deste site e tente novamente."
       : "O serviço local está indisponível. Abra Iniciar.cmd e recarregue o painel.");
   }
   const result = await response.json();
@@ -115,21 +118,58 @@ function showDevices(devices, selected) {
 async function scan() {
   notice("");
   await run(async () => {
+    if (connectorToken) {
+      let permission = "prompt";
+      try {
+        permission = (await navigator.permissions.query({ name: "loopback-network" })).state;
+      } catch {
+        // Older browsers trigger the permission prompt from the connection attempt.
+      }
+      if (permission === "denied") {
+        $("device-title").textContent = "Acesso local bloqueado";
+        $("device-help").textContent = "Nas permissões deste site no Chrome, permita Rede local/Loopback e tente novamente.";
+        notice("O acesso ao conector local foi negado nas permissões do navegador.", "error");
+        return;
+      }
+    }
     if (!session) {
       session = await api("/api/session");
-      const items = session.models.map((name) => {
-        const entry = document.createElement("li");
-        entry.textContent = name;
-        return entry;
-      });
-      $("model-list").replaceChildren(...items);
-      $("model-count").textContent = "(" + items.length + ")";
+      if (Array.isArray(session.models)) {
+        const items = session.models.map((name) => {
+          const entry = document.createElement("li");
+          entry.textContent = name;
+          return entry;
+        });
+        $("model-list").replaceChildren(...items);
+        $("model-count").textContent = "(" + items.length + ")";
+      }
     }
     const selected = $("devices").value;
     clearReading();
     const result = await api("/api/devices");
     showDevices(result.devices, selected);
   });
+}
+
+async function prepareConnector() {
+  showDevices([]);
+  let permission = "prompt";
+  try {
+    permission = (await navigator.permissions.query({ name: "loopback-network" })).state;
+  } catch {
+    // Older browsers trigger the permission prompt from the connection attempt.
+  }
+  if (permission === "granted") {
+    scan();
+    return;
+  }
+  $("device-title").textContent = permission === "denied"
+    ? "Acesso local bloqueado" : "Permissão de rede local necessária";
+  $("device-help").textContent = permission === "denied"
+    ? "Nas permissões deste site no Chrome, permita Rede local/Loopback e tente novamente."
+    : "Clique em Permitir acesso local. O Chrome solicitará autorização para conectar ao conector deste computador.";
+  $("scan").textContent = permission === "denied" ? "Tentar novamente" : "Permitir acesso local";
+  enableControls();
 }
 
 function chooseUsb() {
@@ -290,6 +330,8 @@ $("confirm-form").addEventListener("submit", (event) => {
 
 if (directUsb) {
   prepareWebUsb();
+} else if (connectorToken) {
+  prepareConnector();
 } else {
   scan();
 }

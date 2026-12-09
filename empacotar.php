@@ -38,7 +38,7 @@ if (isset($argv[1])) {
         }
     }
     makeZip("$dist/Conector-Epson-Windows.zip", static function (PharData $zip) use ($root, $runtime, $phpRuntime, $assets): void {
-        foreach (['Iniciar.cmd', 'README.md', 'LICENSE', 'LICENSE-epson-usb', 'models.json'] as $file) {
+        foreach (['Iniciar.cmd', 'Iniciar-Conector.cmd', 'README.md', 'LICENSE', 'LICENSE-epson-usb', 'models.json'] as $file) {
             $zip->addFile("$root/$file", $file);
         }
         foreach (['Usb.php', 'D4.php', 'Epson.php', 'Bridge.php', 'router.php', 'iniciar.php'] as $file) {
