@@ -279,7 +279,16 @@ final class EpsonUsb
     {
         $rows = [];
         foreach ($this->windows->devices() as $id => $device) {
-            $rows[] = ['id' => $id, 'name' => 'Epson USB · ' . (count($rows) + 1), 'pid' => $device['pid']];
+            // A interface 03 da L5290 é o fax e não responde ao canal D4.
+            if ($device['pid'] === '1185' && stripos($device['path'], '&mi_03#') !== false) {
+                continue;
+            }
+            $name = match ($device['pid']) {
+                '1185' => 'Epson L5290 Series',
+                '1135' => 'Epson L4150 Series',
+                default => 'Epson USB · ' . (count($rows) + 1),
+            };
+            $rows[] = ['id' => $id, 'name' => $name, 'pid' => $device['pid']];
         }
         return $rows;
     }

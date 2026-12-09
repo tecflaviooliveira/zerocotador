@@ -171,14 +171,16 @@ async function scan() {
     }
     const matches = requestedPid ? result.devices.filter(device => device.pid === requestedPid) : [];
     showDevices(result.devices, matches.length === 1 ? matches[0].id : selected);
-    if (requestedPid && matches.length !== 1 && result.devices.length) {
-      $("devices").selectedIndex = -1;
+    if (result.devices.length && (requestedPid ? matches.length !== 1 : result.devices.length > 1 && !selected)) {
+      $("devices").add(new Option("Selecione uma impressora", ""), 0);
+      $("devices").value = "";
       notice("Selecione a impressora na lista do Windows.");
     }
     if (connectorToken) {
       windowsScanComplete = true;
       $("scan").textContent = "Atualizar impressoras";
     }
+    if ($("devices").value) await readCounters();
   });
 }
 
@@ -221,7 +223,8 @@ function chooseUsb() {
     try {
       sessionStorage.setItem(selectionKey, printer.productId.toString(16).toUpperCase().padStart(4, "0"));
     } catch { /* A lista continua disponível para seleção manual. */ }
-    connectThroughWindows();
+    if (/Windows/i.test(navigator.userAgent)) connectThroughWindows();
+    else await readCounters();
   });
 }
 
@@ -258,7 +261,7 @@ async function prepareWebUsb() {
 }
 
 function renderPads(pads) {
-  const entries = pads.slice(0, 1).map((pad) => {
+  const entries = pads.map((pad) => {
     const element = document.createElement("div");
     element.className = "pad";
     const heading = document.createElement("div");
@@ -294,7 +297,7 @@ function renderReading(data) {
   if (data.usbOnly) return;
   $("counter-empty").hidden = true;
   $("reading").hidden = false;
-  $("pages-label").textContent = "Contador de páginas";
+  $("pages-label").textContent = data.pages?.label || "Contador de páginas";
   $("pages-value").textContent = data.pages ? formatter.format(data.pages.values.reduce((total, value) => total + value, 0))
     : data.pagesError ? "Leitura indisponível" : "Sem dados para este modelo";
   const pageError = $("pages-error");
@@ -326,9 +329,12 @@ $("devices").addEventListener("change", () => {
   clearReading();
   notice("");
   enableControls();
+  if ($("devices").value) run(readCounters);
 });
 
-$("read").addEventListener("click", () => run(async () => {
+$("read").addEventListener("click", () => run(readCounters));
+
+async function readCounters() {
   clearReading();
   const message = "Identificando a impressora pela USB. Aguarde.";
   notice(message);
@@ -341,7 +347,7 @@ $("read").addEventListener("click", () => run(async () => {
   else if (report.pagesError) notice("Leitura parcial. Confira o aviso no contador de páginas.", "error");
   else if (directUsb) notice("Leitura concluída.", "success");
   else notice("");
-}));
+}
 
 $("reset").addEventListener("click", () => {
   if (!report?.challenge || busy) return;

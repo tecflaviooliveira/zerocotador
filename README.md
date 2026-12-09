@@ -30,14 +30,14 @@ Se a gravação falhar, o painel tenta recuperar os valores anteriores enquanto 
 
 ## Identificação USB
 
-Clique em **Ler contadores** para identificar a impressora pelo mesmo canal USB da L365. O navegador e o conector Windows consultam o modelo informado pela impressora. Cada família mantém seu próprio perfil de manutenção.
+Selecione uma impressora para iniciar a leitura automática. Clique em **Ler contadores** para consultar novamente e identificar a impressora pelo mesmo canal USB da L365. O navegador e o conector Windows consultam o modelo informado pela impressora. Cada família mantém seu próprio perfil de manutenção.
 
-Os modelos L121, L200, L380, L396, L495, L575, L3160, L4150, L5190, L1210, L5290, L8050, L18050, M1100, M1120, M2140 permitem somente identificação USB. O painel mostra o modelo e encerra a sessão sem acessar a EEPROM. A leitura de contadores e o reset dependem de um perfil específico.
+Os modelos L200, L8050, L18050 e M2140 permitem somente identificação USB. O painel mostra o modelo e encerra a sessão sem acessar a EEPROM. A leitura de contadores e o reset dependem de um perfil específico.
 
 ## Contadores e compatibilidade
 
 - O reset segue **Waste ink pad counter** dos guias L395 e L800 da pasta de referência. Quando o perfil fornece dados de páginas, o painel mostra a leitura para consulta. Nos modelos com múltiplos registros, o painel exibe os valores individuais.
-- O painel lista **51 modelos com perfis de manutenção**, incluindo L120, L210, L310, L360, L395, L3110, L3150, L3250, L4160, L800 e L805. A identificação depende do modelo informado pela própria impressora e da resposta do driver e do firmware. Se o canal de serviço recusar a operação, o painel exibe o erro.
+- O painel lista **63 modelos com perfis de manutenção**, incluindo L120, L210, L310, L360, L395, L3110, L3150, L3250, L4160, L800 e L805. A identificação depende do modelo informado pela própria impressora e da resposta do driver e do firmware. Se o canal de serviço recusar a operação, o painel exibe o erro.
 - Uma fila instalada pode continuar no Windows mesmo quando a impressora está desligada ou desconectada.
 - Se a impressora aparecer, mas falhar na leitura, aguarde os trabalhos na fila, feche o Epson Status Monitor e os demais programas de manutenção e tente novamente.
 

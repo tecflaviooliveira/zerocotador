@@ -162,6 +162,10 @@ test("USB identification for the requested Epson models", async () => {
     device.model = model;
     const result = await controller.read(device);
     assert.equal(result.model, model);
+    if (["L4150", "L5290"].includes(model)) {
+      assert.equal(result.pads.length, model === "L4150" ? 2 : 3);
+      assert.ok(result.pages.values.length);
+    }
     if (catalog.models[model]) assert.ok(result.challenge);
     else assert.deepEqual(result, { model, usbOnly: true, challenge: null });
     assert.deepEqual(device.writes, []);

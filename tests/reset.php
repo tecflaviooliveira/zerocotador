@@ -151,7 +151,7 @@ try {
     $payload['challenge'] = $bridge->read($id)['challenge'];
     $bridge->reset($id, $payload);
     check($usb->cells[0x100] === 254, 'Máscara de conclusão incorreta.');
-    echo "51 perfis, D4, leitura, backup, reset, verificação e recuperação conferidos.\n";
+    echo count(modelNames()) . " perfis, D4, leitura, backup, reset, verificação e recuperação conferidos.\n";
 } finally {
     foreach (glob("$folder/*") as $file) {
         unlink($file);
