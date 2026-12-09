@@ -22,6 +22,7 @@ let busy = false;
 let deviceCount = 0;
 let webUsb;
 let printer;
+let windowsScanComplete = false;
 
 async function api(path, payload) {
   const options = { cache: "no-store", headers: {} };
@@ -173,7 +174,10 @@ async function scan() {
       $("devices").selectedIndex = -1;
       notice("Selecione a impressora na lista do Windows.");
     }
-    if (connectorToken) $("scan").textContent = "Atualizar impressoras";
+    if (connectorToken) {
+      windowsScanComplete = true;
+      $("scan").textContent = "Atualizar impressoras";
+    }
   });
 }
 
@@ -298,7 +302,16 @@ function renderReading(data) {
   renderPads(data.pads);
 }
 
-$("scan").addEventListener("click", directUsb ? chooseUsb : scan);
+$("scan").addEventListener("click", () => {
+  if (windowsScanComplete) {
+    sessionStorage.removeItem(sessionKey);
+    sessionStorage.removeItem(selectionKey);
+    location.reload();
+    return;
+  }
+  if (directUsb) chooseUsb();
+  else scan();
+});
 $("devices").addEventListener("change", () => {
   clearReading();
   notice("");
