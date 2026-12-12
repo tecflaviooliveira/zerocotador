@@ -5,6 +5,7 @@ const formatter = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 const confirmDialog = $("confirm");
 const connectorMatch = /^#conector=([A-Za-z0-9_-]{43})$/.exec(location.hash);
 const sessionKey = "epson.connector." + location.pathname;
+const installedKey = "epson.windows.connected";
 let connectorToken = connectorMatch?.[1] || "";
 try {
   if (connectorToken) sessionStorage.setItem(sessionKey, connectorToken);
@@ -185,6 +186,7 @@ async function scan() {
     }
     if (connectorToken) {
       windowsScanComplete = true;
+      try { localStorage.setItem(installedKey, "yes"); } catch { /* O acesso manual continua disponível. */ }
       $("scan").textContent = "Atualizar impressoras";
     }
     if ($("devices").value) await readCounters();
@@ -312,10 +314,27 @@ function restartPanel() {
 
 $("reset-complete").addEventListener("close", restartPanel);
 
-$("launch-windows").addEventListener("click", () => {
+function openWindowsApp() {
   $("connection-options").close();
-  notice("Autorize a abertura do Conector USB Epson. Se o painel não abrir, volte a Selecionar impressora e instale o aplicativo.");
+  notice("Autorize a abertura do Conector USB Epson. Se necessário, volte a Selecionar impressora para baixar o instalador.");
   location.assign("epsonreset://conectar/");
+}
+
+function showInstallSteps() {
+  $("install-step").textContent = "Abra ConectorUSB.msi em Downloads, conclua a instalação e depois clique em Abrir conector.";
+  $("launch-windows").textContent = "Abrir conector";
+  $("already-installed").hidden = true;
+  $("download-msi").hidden = false;
+}
+
+$("already-installed").addEventListener("click", openWindowsApp);
+$("download-msi").addEventListener("click", showInstallSteps);
+$("launch-windows").addEventListener("click", () => {
+  if (!$("already-installed").hidden) {
+    $("download-msi").click();
+    return;
+  }
+  openWindowsApp();
 });
 $("use-webusb").addEventListener("click", () => {
   $("connection-options").close();
@@ -324,6 +343,14 @@ $("use-webusb").addEventListener("click", () => {
 
 $("scan").addEventListener("click", () => {
   if (windowsPanel) {
+    let connectedBefore = false;
+    try { connectedBefore = localStorage.getItem(installedKey) === "yes"; } catch { /* Primeira conexão. */ }
+    const downloadFirst = !connectedBefore && !$("installer-download").hidden;
+    $("already-installed").hidden = !downloadFirst;
+    $("download-msi").hidden = downloadFirst;
+    $("launch-windows").textContent = "Conectar pelo Windows";
+    $("install-step").textContent = connectedBefore ? "Conector já usado neste navegador."
+      : "No primeiro acesso, clique em Conectar pelo Windows para baixar o instalador.";
     $("use-webusb").disabled = !webUsb;
     $("connection-options").showModal();
     return;

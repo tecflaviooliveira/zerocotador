@@ -128,12 +128,13 @@
   <dialog id="connection-options" aria-labelledby="options-title">
     <h2 id="options-title">Conectar a impressora</h2>
     <p>O Conector USB Epson usa o driver de impressão do Windows. Ele abre o painel em outra aba e fica na bandeja do sistema.</p>
-    <p id="installer-download" hidden>Primeiro acesso neste PC? <a href="./ConectorUSB.msi" download>Baixe o instalador para Windows x64</a>,
-      instale e volte aqui para conectar.</p>
+    <p id="installer-download" hidden><span id="install-step">No primeiro acesso, clique em Conectar pelo Windows para baixar o instalador.</span>
+      <a id="download-msi" href="./ConectorUSB.msi" download>Baixar novamente</a></p>
     <p id="installer-required">Para conectar pelo Windows, instale o Conector USB Epson uma vez neste PC.</p>
     <div class="dialog-actions">
       <button class="button primary" id="launch-windows" type="button">Conectar pelo Windows</button>
     </div>
+    <p><button class="button secondary" type="button" id="already-installed" hidden>Já instalei, abrir conector</button></p>
     <form method="dialog" class="dialog-actions">
       <button class="button secondary" type="submit">Cancelar</button>
       <button class="button secondary" id="use-webusb" type="button">Usar WebUSB</button>
