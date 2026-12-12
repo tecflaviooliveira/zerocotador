@@ -374,7 +374,10 @@ async function withPrinter(device, catalog, action, onProgress = () => {}) {
     }
     let ports = candidates(device.configuration);
     // L3250: EPSON Utility is interface 2. Interface 0 belongs to the scanner.
-    if (device.productId === 0x118a) {
+    if (device.productId === 0x08c2) {
+      // L455: the printer function is interface 1 of the composite USB device.
+      ports = ports.filter(port => port.iface === 1);
+    } else if (device.productId === 0x118a) {
       ports.sort((a, b) => Number(b.iface === 2) - Number(a.iface === 2));
       if (ports[0]?.iface === 2) ports = ports.filter(port => port.iface !== 0);
     }

@@ -55,7 +55,7 @@ echo strtr(file_get_contents($template), [
     'Epson Reset Local' => 'Epson Reset Online',
     'Painel local de manutenção' => 'Painel online de manutenção',
     'name="epson-mode" content="local"' => 'name="epson-mode" content="webusb"',
-    'src="./app.js"' => 'src="./app.js?v=connector-check-5"',
+    'src="./app.js"' => 'src="./app.js?v=webusb-windows-1"',
     'href="./app.css"' => 'href="./app.css?v=webusb-reset-pulse-2"',
     'Verificando serviço local' => 'Aguardando impressora',
     'Windows · USBPRINT' => 'USB pelo navegador',

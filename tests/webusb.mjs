@@ -172,3 +172,22 @@ test("USB identification for the requested Epson models", async () => {
     assert.equal(device.opened, false);
   }
 });
+
+test("L455 reads with WebUSB using only the printer interface", async () => {
+  const { device, controller } = setup("L455");
+  device.productId = 0x08c2;
+  const interfaces = device.configurations[0].interfaces;
+  interfaces.unshift({ ...interfaces[0], interfaceNumber: 0 });
+  const claim = device.claimInterface.bind(device);
+  const claimed = [];
+  device.claimInterface = async iface => {
+    claimed.push(iface);
+    await claim(iface);
+  };
+
+  const result = await controller.read(device);
+
+  assert.equal(result.model, "L455");
+  assert.deepEqual(claimed, [1]);
+  assert.deepEqual(device.writes, []);
+});

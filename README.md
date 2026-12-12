@@ -10,6 +10,8 @@ O navegador no PC da impressora executa a comunicação WebUSB. O PHP da hospeda
 
 No Windows, a interface usada para a manutenção precisa estar acessível via WinUSB. A instalação do driver USBPRINT, mesmo com uma fila funcionando, não garante acesso ao WebUSB. Trocar o driver da mesma interface pode afetar a impressão. Consulte [os requisitos do WebUSB no Windows](https://developer.chrome.com/docs/capabilities/build-for-webusb).
 
+Na Epson L455 (`04B8:08C2`), a interface de manutenção é `MI_01`, normalmente vinculada ao driver **Suporte de impressão USB**. Se a impressão por cabo puder ser interrompida, use o [Zadig](https://zadig.akeo.ie/) para instalar WinUSB somente na interface 01. Reconecte a impressora e selecione-a novamente no painel. Para voltar a imprimir por cabo, restaure o driver **Suporte de impressão USB** nessa interface pelo Gerenciador de Dispositivos.
+
 Se o Chrome listar a impressora, mas não conseguir acessar as interfaces WebUSB, feche os programas Epson e aguarde os trabalhos de impressão. Execute **Iniciar-Conector.cmd** para abrir automaticamente o painel na Hostinger. Mantenha a janela do conector aberta. Se o navegador solicitar acesso à rede local, clique em **Permitir**. O conector abre o painel com uma autorização temporária e usa o driver USBPRINT do Windows.
 
 Para abrir outro painel, execute `Iniciar.cmd --online` e informe a URL HTTPS completa.

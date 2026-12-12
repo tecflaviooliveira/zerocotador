@@ -5,7 +5,6 @@ const formatter = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 const confirmDialog = $("confirm");
 const connectorMatch = /^#conector=([A-Za-z0-9_-]{43})$/.exec(location.hash);
 const sessionKey = "epson.connector." + location.pathname;
-const selectionKey = sessionKey + ".printer";
 let connectorToken = connectorMatch?.[1] || "";
 try {
   if (connectorToken) sessionStorage.setItem(sessionKey, connectorToken);
@@ -63,6 +62,7 @@ function enableControls() {
 
 function notice(message = "", kind = "progress", progress = null) {
   const feedback = $("feedback");
+  $("winusb-help").hidden = true;
   $("feedback-message").textContent = message;
   const row = $("feedback-progress-row");
   const bar = $("feedback-progress");
@@ -93,11 +93,11 @@ async function run(task) {
   try {
     await task();
   } catch (error) {
-    if (directUsb && /indisponível para WebUSB|claim interface/i.test(error.message)) {
-      if (!await connectThroughWindows()) {
-        notice("O navegador não conseguiu acessar a USB. Execute Iniciar-Conector.cmd, informe " +
-          location.origin + location.pathname + " e mantenha a janela aberta. Permita o acesso à rede local no navegador.", "error");
-      }
+    if (directUsb && /Windows/i.test(navigator.userAgent) &&
+        /indisponível para WebUSB|claim interface|não conseguiu abrir a Epson/i.test(error.message)) {
+      notice(error.message, "error");
+      $("winusb-l455").hidden = printer?.productId !== 0x08c2;
+      $("winusb-help").hidden = false;
       return;
     }
     notice(error.message, "error");
@@ -168,16 +168,8 @@ async function scan() {
     const selected = $("devices").value;
     clearReading();
     const result = await api("/api/devices");
-    let requestedPid;
-    if (connectorToken) {
-      try {
-        requestedPid = sessionStorage.getItem(selectionKey);
-        sessionStorage.removeItem(selectionKey);
-      } catch { /* A lista continua disponível para seleção manual. */ }
-    }
-    const matches = requestedPid ? result.devices.filter(device => device.pid === requestedPid) : [];
-    showDevices(result.devices, matches.length === 1 ? matches[0].id : selected);
-    if (result.devices.length && (requestedPid ? matches.length !== 1 : result.devices.length > 1 && !selected)) {
+    showDevices(result.devices, selected);
+    if (result.devices.length > 1 && !result.devices.some(device => device.id === selected)) {
       $("devices").add(new Option("Selecione uma impressora", ""), 0);
       $("devices").value = "";
       notice("Selecione a impressora na lista do Windows.");
@@ -213,10 +205,6 @@ function chooseUsb() {
     }
     showDevices([{ id: "webusb", name: printer.productName || "Epson USB",
       pid: printer.productId.toString(16).toUpperCase().padStart(4, "0") }], "webusb");
-    try {
-      sessionStorage.setItem(selectionKey, printer.productId.toString(16).toUpperCase().padStart(4, "0"));
-    } catch { /* A lista continua disponível para seleção manual. */ }
-    if (/Windows/i.test(navigator.userAgent) && await connectThroughWindows()) return;
     await readCounters();
   });
 }
@@ -235,7 +223,7 @@ async function prepareWebUsb() {
     const configUrl = new URL("./index.php", location.href);
     configUrl.searchParams.set("dados", "webusb");
     const [{ BrowserEpson }, response] = await Promise.all([
-      import("./webusb.js?v=usb-models-2"), fetch(configUrl),
+      import("./webusb.js?v=usb-l455-1"), fetch(configUrl),
     ]);
     if (!response.ok) throw new Error("Catálogo indisponível.");
     webUsb = new BrowserEpson(navigator.usb, await response.json());
@@ -303,7 +291,6 @@ function renderReading(data) {
 function restartPanel() {
   try {
     sessionStorage.removeItem(sessionKey);
-    sessionStorage.removeItem(selectionKey);
   } catch { /* O painel também pode ser reiniciado sem armazenamento. */ }
   location.reload();
 }
