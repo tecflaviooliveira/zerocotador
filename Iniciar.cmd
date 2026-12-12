@@ -7,11 +7,7 @@ if not exist "%~dp0runtime\php.exe" (
 )
 cd /d "%~dp0runtime"
 if /i "%~1"=="--online" (
-    if "%~2"=="" (
-        php.exe -n -d extension_dir=ext -d extension=ffi -d ffi.enable=1 "%~dp0conector\iniciar.php" --online
-    ) else (
-        php.exe -n -d extension_dir=ext -d extension=ffi -d ffi.enable=1 "%~dp0conector\iniciar.php" --site="%~2"
-    )
+    php.exe -n -d extension_dir=ext -d extension=ffi -d ffi.enable=1 "%~dp0conector\iniciar.php" --online
 ) else (
     php.exe -n -d extension_dir=ext -d extension=ffi -d ffi.enable=1 "%~dp0conector\iniciar.php"
 )

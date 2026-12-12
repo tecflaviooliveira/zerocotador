@@ -88,26 +88,6 @@
     <div class="feedback" id="feedback" role="status" hidden>
       <span id="feedback-message"></span>
     </div>
-    <details class="compatibility" id="winusb-help" hidden>
-      <summary>Como liberar o acesso USB no Windows</summary>
-      <p>Feche outras abas e programas que usam a impressora e aguarde o fim das impressões.
-        O painel tenta novamente até conseguir acesso ou até você clicar em <strong>Parar tentativas</strong>.</p>
-      <p>Se o acesso continuar bloqueado, confira no Gerenciador de Dispositivos se a interface de manutenção usa WinUSB.
-        <a href="https://developer.chrome.com/docs/capabilities/build-for-webusb#winusb">Requisitos do WebUSB no Windows</a></p>
-      <div id="winusb-l455" hidden>
-        <p>Na Epson L455, procure <code>USB\VID_04B8&amp;PID_08C2&amp;MI_01</code> em
-          <strong>Propriedades → Detalhes → IDs de Hardware</strong>. Em <strong>Detalhes → Serviço</strong>,
-          confira se aparece <code>WinUSB</code>. Se aparecer <code>usbprint</code>, repetir a conexão pelo navegador
-          não libera a interface.
-          Trocar o driver dessa interface para WinUSB pode interromper a impressão por cabo neste PC.</p>
-        <p>Se a troca for aceitável, abra <strong>Options → List All Devices</strong> no
-          <a href="https://zadig.akeo.ie/">Zadig</a>. Selecione a entrada com ID <code>04B8:08C2</code>, interface
-          <code>01</code> e driver atual <code>usbprint</code>. Escolha WinUSB como novo driver.
-          Reconecte o cabo e selecione a Epson novamente no painel.</p>
-        <p>Para voltar a imprimir pelo cabo, restaure <strong>Suporte de impressão USB</strong> para a interface 01 no
-          Gerenciador de Dispositivos.</p>
-      </div>
-    </details>
     <div class="maintenance-note">
       <span class="note-icon" aria-hidden="true">i</span>
       <p><strong>Faça a manutenção física antes do reset.</strong> Substitua ou faça a manutenção das almofadas. O reset grava os contadores e salva um backup local da EEPROM.</p>
@@ -124,22 +104,6 @@
   </main>
 
   <footer class="shell footer"><span>Epson Reset Local</span><span>Windows · USBPRINT</span></footer>
-
-  <dialog id="connection-options" aria-labelledby="options-title">
-    <h2 id="options-title">Conectar a impressora</h2>
-    <p>O Conector USB Epson usa o driver de impressão do Windows. Ele abre o painel em outra aba e fica na bandeja do sistema.</p>
-    <p id="installer-download" hidden><span id="install-step">No primeiro acesso, clique em Conectar pelo Windows para baixar o instalador.</span>
-      <a id="download-msi" href="./ConectorUSB.msi" download>Baixar novamente</a></p>
-    <p id="installer-required">Para conectar pelo Windows, instale o Conector USB Epson uma vez neste PC.</p>
-    <div class="dialog-actions">
-      <button class="button primary" id="launch-windows" type="button">Conectar pelo Windows</button>
-    </div>
-    <p><button class="button secondary" type="button" id="already-installed" hidden>Já instalei, abrir conector</button></p>
-    <form method="dialog" class="dialog-actions">
-      <button class="button secondary" type="submit">Cancelar</button>
-      <button class="button secondary" id="use-webusb" type="button">Usar WebUSB</button>
-    </form>
-  </dialog>
 
   <dialog id="confirm" aria-labelledby="confirm-title">
     <form id="confirm-form">

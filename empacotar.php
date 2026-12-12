@@ -54,9 +54,6 @@ if (isset($argv[1])) {
 }
 
 makeZip("$dist/Painel-Epson-PHP.zip", static function (PharData $zip) use ($root, $assets): void {
-    if (is_file("$root/dist/ConectorUSB.msi")) {
-        $zip->addFile("$root/dist/ConectorUSB.msi", 'ConectorUSB.msi');
-    }
     foreach (['index.php', 'webusb.js', ...$assets] as $file) {
         $zip->addFile("$root/web/$file", $file);
     }
