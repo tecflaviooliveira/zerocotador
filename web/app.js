@@ -42,12 +42,12 @@ async function api(path, payload) {
     response = await fetch(connectorBase + path, options);
   } catch {
     throw new Error(connectorToken
-      ? "Confira se Iniciar-Conector.cmd está aberto e se o navegador permite acesso local."
+      ? "Confira se o ConectorUSB.exe está aberto e se o navegador permite acesso local."
       : "O serviço local está indisponível. Abra Iniciar.cmd e recarregue o painel.");
   }
   if (connectorToken && response.status === 403) {
     if (path === "/api/session" && !connectorMatch) await connectThroughWindows();
-    throw new Error("A sessão terminou. Abra o painel novamente pelo Iniciar-Conector.cmd.");
+    throw new Error("A sessão terminou. Abra o painel novamente pelo ConectorUSB.exe.");
   }
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || "A operação não pôde ser concluída.");
@@ -93,13 +93,7 @@ async function run(task) {
   try {
     await task();
   } catch (error) {
-    if (directUsb && /indisponível para WebUSB|claim interface/i.test(error.message)) {
-      if (!await connectThroughWindows()) {
-        notice("O navegador não conseguiu acessar a USB. Execute Iniciar-Conector.cmd, informe " +
-          location.origin + location.pathname + " e mantenha a janela aberta. Permita o acesso à rede local no navegador.", "error");
-      }
-      return;
-    }
+    if (connectorToken && /ConectorUSB\.exe/.test(error.message)) $("portable").hidden = false;
     notice(error.message, "error");
   } finally {
     busy = false;
@@ -228,7 +222,6 @@ function chooseUsb() {
     try {
       sessionStorage.setItem(selectionKey, printer.productId.toString(16).toUpperCase().padStart(4, "0"));
     } catch { /* A lista continua disponível para seleção manual. */ }
-    if (/Windows/i.test(navigator.userAgent) && await connectThroughWindows()) return;
     await readCounters();
   });
 }
@@ -240,6 +233,7 @@ async function prepareWebUsb() {
     return;
   }
   if (!navigator.usb?.requestDevice) {
+    if (/Windows/i.test(navigator.userAgent)) $("portable").hidden = false;
     notice("Use Chrome ou Edge atualizado, em uma janela do navegador com acesso WebUSB.", "error");
     return;
   }
@@ -343,10 +337,22 @@ async function readCounters() {
   clearReading();
   const message = "Identificando a impressora pela USB. Aguarde.";
   notice(message);
-  report = directUsb
-    ? await webUsb.read(printer, (_percent, detail) =>
-      notice(detail ? message + " " + detail : message))
-    : await api("/api/read", { id: $("devices").value });
+  $("portable").hidden = true;
+  if (directUsb) {
+    try {
+      report = await webUsb.read(printer, (_percent, detail) =>
+        notice(detail ? message + " " + detail : message));
+    } catch (error) {
+      if (!/Windows/i.test(navigator.userAgent) ||
+          !/não conseguiu abrir a Epson|interface USB compatível|Falha na comunicação USB|claim interface/i.test(error.message)) throw error;
+      $("portable").hidden = false;
+      notice("O navegador não conseguiu acessar a Epson. Verificando o conector deste computador…");
+      if (!await connectThroughWindows()) notice("Use o conector portátil para ler a impressora pelo Windows.", "error");
+      return;
+    }
+  } else {
+    report = await api("/api/read", { id: $("devices").value });
+  }
   renderReading(report);
   if (report.usbOnly) notice("Epson " + report.model + " identificada pela USB. Leitura de contadores e reset indisponíveis para este modelo.");
   else if (report.pagesError) notice("Leitura parcial. Confira o aviso no contador de páginas.", "error");

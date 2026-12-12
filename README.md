@@ -46,3 +46,9 @@ Os modelos L200, L8050, L18050 e M2140 permitem somente identificação USB. O p
 O perfil reduzido em **models.json** foi extraído de [Epson God Mode, revisão 0f62c4d](https://github.com/iamandiradu/epson-god-mode/tree/0f62c4d718d7ee21988c97b8f2b80796857090fc), de Radu Iamandi e colaboradores. O projeto documenta [as fontes e licenças da tabela](https://github.com/iamandiradu/epson-god-mode/blob/0f62c4d718d7ee21988c97b8f2b80796857090fc/tools/upstream/README.md). A sessão D4 em PHP usa como referência [epson-usb 0.1.2](https://pypi.org/project/epson-usb/0.1.2/). A licença MIT da referência está em **LICENSE-epson-usb**. O código deste painel e o perfil são fornecidos sob AGPL-3.0-or-later. Veja **LICENSE**.
 
 Para detalhes sobre a L3150, consulte [a indicação de fim de vida das almofadas](https://epson.com.br/faq/SPT_C11CG86301~faq-0000800-l3150) e [a consulta do contador de folhas](https://epson.com.br/faq/SPT_C11CG86301~faq-0000a7c-l3150?faq_cat=faq-8796127471692) no suporte Epson.
+
+## Conector portátil para Windows x64
+
+Se a leitura WebUSB falhar no Windows, abra ConectorUSB.exe pelo link do painel. Permita o acesso local no painel aberto pelo aplicativo. Para reabrir o painel, clique duas vezes no ícone da bandeja. Para finalizar, escolha Encerrar no menu desse ícone. O aplicativo não instala serviços nem altera drivers.
+
+Para recompilar, use windows/Portatil.ps1 com o runtime PHP x64 do projeto na pasta runtime e a porta 8766 livre. O script testa a sessão local sem acessar a impressora. O endereço autorizado está fixado em windows/Conector.cs. Recompile se mudar o domínio ou caminho do painel.
