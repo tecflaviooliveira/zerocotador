@@ -146,7 +146,8 @@ async function scan() {
       }
       if (permission === "denied") {
         $("device-title").textContent = "Acesso local bloqueado";
-        $("device-help").textContent = "Nas permissões deste site no Chrome, permita Rede local/Loopback e tente novamente.";
+        $("device-help").textContent = "Nas permissões deste site no navegador, permita o acesso à rede local e tente novamente.";
+        $("scan").textContent = "Tentar novamente";
         notice("O acesso ao conector local foi negado nas permissões do navegador.", "error");
         return;
       }
@@ -189,25 +190,12 @@ async function scan() {
   });
 }
 
-async function prepareConnector() {
+function prepareConnector() {
   showDevices([]);
-  let permission = "prompt";
-  try {
-    permission = (await navigator.permissions.query({ name: "loopback-network" })).state;
-  } catch {
-    // Older browsers trigger the permission prompt from the connection attempt.
-  }
-  if (permission === "granted") {
-    scan();
-    return;
-  }
-  $("device-title").textContent = permission === "denied"
-    ? "Acesso local bloqueado" : "Permissão de rede local necessária";
-  $("device-help").textContent = permission === "denied"
-    ? "Nas permissões deste site no Chrome, permita Rede local/Loopback e tente novamente."
-    : "Clique em Permitir acesso local. O Chrome solicitará autorização para conectar ao conector deste computador.";
-  $("scan").textContent = permission === "denied" ? "Tentar novamente" : "Permitir acesso local";
-  enableControls();
+  $("device-title").textContent = "Conectando ao Windows";
+  $("device-help").textContent = "Se o navegador solicitar acesso à rede local, clique em Permitir.";
+  $("scan").textContent = "Tentar novamente";
+  scan();
 }
 
 function chooseUsb() {
