@@ -3,6 +3,33 @@ const VENDOR = 0x04b8;
 const ENTER = new TextEncoder().encode("\0\0\0\x1b\x01@EJL 1284.4\n@EJL\n@EJL\n");
 const decoder = new TextDecoder("windows-1252");
 const RESET_TTL = 300_000;
+const pendingAccess = new WeakSet();
+
+class UsbAccessError extends Error {}
+
+function samePrinter(selected, candidate) {
+  return selected === candidate || Boolean(selected.serialNumber &&
+    selected.vendorId === candidate.vendorId && selected.productId === candidate.productId &&
+    selected.serialNumber === candidate.serialNumber);
+}
+
+function waitForRetry(usb, selected, seconds, signal) {
+  return new Promise(resolve => {
+    function connected(event) {
+      if (samePrinter(selected, event.device)) finish();
+    }
+    function finish() {
+      clearTimeout(timer);
+      usb.removeEventListener("connect", connected);
+      signal.removeEventListener("abort", finish);
+      resolve();
+    }
+    const timer = setTimeout(finish, seconds * 1000);
+    usb.addEventListener("connect", connected);
+    signal.addEventListener("abort", finish);
+    if (signal.aborted) finish();
+  });
+}
 
 function bytes(...parts) {
   const result = new Uint8Array(parts.reduce((length, part) => length + part.length, 0));
@@ -18,6 +45,15 @@ function deadline(promise, ms, expired) {
   let timer;
   const timeout = new Promise((resolve) => { timer = setTimeout(() => resolve(expired), ms); });
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
+async function waitForUsbAccess(device, operation, release, message) {
+  const timeout = Symbol("timeout");
+  if (await deadline(operation, 8000, timeout) !== timeout) return;
+  // A late open or claim must never release a newer session on this device.
+  pendingAccess.add(device);
+  operation.then(release).catch(() => {}).finally(() => pendingAccess.delete(device));
+  throw new UsbAccessError(message);
 }
 
 function packet(socket, data, credit = 1) {
@@ -48,25 +84,28 @@ function candidates(configuration) {
 }
 
 class UsbPipe {
-  constructor(device, port) {
+  constructor(device, port, signal) {
     this.device = device;
     this.port = port;
+    this.signal = signal;
   }
 
   async write(data) {
+    this.signal?.throwIfAborted();
     if (this.stalled) throw new Error("A transferência USB anterior ficou sem confirmação.");
     const result = await deadline(this.device.transferOut(this.port.output.endpointNumber, data), 3000, null);
     if (!result) {
       this.stalled = true;
-      throw new Error("A transferência USB de saída não respondeu a tempo.");
+      throw new UsbAccessError("A transferência USB de saída não respondeu a tempo.");
     }
     if (result.status !== "ok" || result.bytesWritten !== data.length) {
       this.stalled = true;
-      throw new Error("A impressora recusou ou recebeu apenas parte dos dados USB.");
+      throw new UsbAccessError("A impressora recusou ou recebeu apenas parte dos dados USB.");
     }
   }
 
   async read(ms) {
+    this.signal?.throwIfAborted();
     // WebUSB has no per-transfer cancellation. Reuse a pending read across waiting periods.
     this.pending ??= this.device.transferIn(this.port.input.endpointNumber, this.port.input.packetSize);
     let result;
@@ -78,7 +117,7 @@ class UsbPipe {
     }
     if (!result) return new Uint8Array();
     this.pending = null;
-    if (result.status !== "ok" || !result.data) throw new Error("A leitura USB foi interrompida.");
+    if (result.status !== "ok" || !result.data) throw new UsbAccessError("A leitura USB foi interrompida.");
     return new Uint8Array(result.data.buffer, result.data.byteOffset, result.data.byteLength);
   }
 }
@@ -139,7 +178,7 @@ class D4 {
       if (reply[2] === this.revision || ![0x10, 0x20].includes(reply[2])) break;
       this.revision = reply[2];
     }
-    if (!this.initialized) throw new Error("A impressora não respondeu à abertura do canal de manutenção.");
+    if (!this.initialized) throw new UsbAccessError("A impressora não respondeu à abertura do canal de manutenção.");
     const channel = [1, 2, 2, 1, 0, 1, 0, 0, 0];
     if (this.revision === 0x10) channel.push(0, 0);
     await this.send(0, channel);
@@ -354,18 +393,21 @@ class Eeprom {
   }
 }
 
-async function withPrinter(device, catalog, action, onProgress = () => {}) {
+async function withPrinter(device, catalog, action, onProgress = () => {}, signal) {
   if (!device || device.vendorId !== VENDOR) throw new Error("Selecione uma impressora Epson.");
+  if (pendingAccess.has(device)) throw new UsbAccessError("Aguardando a liberação da interface USB. Reconecte o cabo.");
   let last;
+  let accessed = false;
   const failures = [];
   try {
     reportProgress(onProgress, 0, "Abrindo dispositivo USB.");
     try {
-      await device.open();
+      await waitForUsbAccess(device, device.open(), () => device.close(), "A Epson não abriu em 8 segundos.");
     } catch (error) {
-      throw new Error("O navegador não conseguiu abrir a Epson. Confira a conexão e a disponibilidade da interface USB no Windows.",
-        { cause: error });
+      if (error instanceof UsbAccessError || error.name === "SecurityError" || error.name === "NotAllowedError") throw error;
+      throw new UsbAccessError("O navegador não conseguiu abrir a Epson.", { cause: error });
     }
+    signal?.throwIfAborted();
     if (!device.configuration) {
       const configuration = device.configurations.find((config) => candidates(config).length);
       if (!configuration) throw new Error("A Epson não expôs uma interface USB compatível.");
@@ -373,35 +415,34 @@ async function withPrinter(device, catalog, action, onProgress = () => {}) {
       await device.selectConfiguration(configuration.configurationValue);
     }
     let ports = candidates(device.configuration);
-    // L3250: EPSON Utility is interface 2. Interface 0 belongs to the scanner.
     if (device.productId === 0x08c2) {
       // L455: the printer function is interface 1 of the composite USB device.
       ports = ports.filter(port => port.iface === 1);
     } else if (device.productId === 0x118a) {
+      // L3250: EPSON Utility is interface 2. Interface 0 belongs to the scanner.
       ports.sort((a, b) => Number(b.iface === 2) - Number(a.iface === 2));
       if (ports[0]?.iface === 2) ports = ports.filter(port => port.iface !== 0);
     }
     if (!ports.length) throw new Error("A Epson não expôs uma interface USB compatível.");
-    for (const [index, port] of ports.entries()) {
+    for (const port of ports) {
+      signal?.throwIfAborted();
       let link;
       let claimed = false;
       let identity;
       let reported;
       try {
-        reportProgress(onProgress, 0, `Reservando interface USB ${index + 1} de ${ports.length}.`);
-        const claimPending = device.claimInterface(port.iface);
-        const claimTimeout = Symbol("claim timeout");
-        if (await deadline(claimPending, 8000, claimTimeout) === claimTimeout) {
-          claimPending.then(() => device.releaseInterface(port.iface).catch(() => {})).catch(() => {});
-          throw new Error(`A interface USB ${port.iface} não respondeu em 8 segundos.`);
-        }
+        reportProgress(onProgress, 0, `Reservando a interface USB ${port.iface}.`);
+        await waitForUsbAccess(device, device.claimInterface(port.iface), () => device.releaseInterface(port.iface),
+          `A interface USB ${port.iface} não respondeu em 8 segundos.`);
         claimed = true;
+        accessed = true;
+        signal?.throwIfAborted();
         const active = device.configuration.interfaces.find((entry) => entry.interfaceNumber === port.iface);
         if (active.alternate.alternateSetting !== port.alt) {
           reportProgress(onProgress, 0, `Configurando interface USB ${port.iface}.`);
           await device.selectAlternateInterface(port.iface, port.alt);
         }
-        link = new D4(new UsbPipe(device, port));
+        link = new D4(new UsbPipe(device, port, signal));
         reportProgress(onProgress, 0, "Iniciando o canal de manutenção Epson.");
         await link.open();
         reportProgress(onProgress, 0, "Identificando a impressora pelo USB.");
@@ -411,11 +452,12 @@ async function withPrinter(device, catalog, action, onProgress = () => {}) {
           throw new Error("A impressora não confirmou fabricante e modelo pelo canal de serviço.");
         }
       } catch (error) {
-        failures.push("Interface " + port.iface + ": " + (/Unable to claim interface/i.test(error.message)
-          ? "acesso indisponível para WebUSB." : error.message));
-        last = error;
         await link?.finish();
-        if (claimed) await device.releaseInterface(port.iface);
+        if (claimed) await device.releaseInterface(port.iface).catch(() => {});
+        signal?.throwIfAborted();
+        if (pendingAccess.has(device) || error.name === "SecurityError" || error.name === "NotAllowedError") throw error;
+        failures.push("Interface " + port.iface + ": " + (claimed ? error.message : "acesso indisponível para WebUSB."));
+        last = error;
         continue;
       }
       let eeprom;
@@ -431,8 +473,7 @@ async function withPrinter(device, catalog, action, onProgress = () => {}) {
           eeprom.probe = { address: firstAddress, value: await eeprom.read(firstAddress) };
         }
       } catch (error) {
-        failures.push("Interface " + port.iface + ": " + (/Unable to claim interface/i.test(error.message)
-          ? "acesso indisponível para WebUSB." : error.message));
+        failures.push("Interface " + port.iface + ": " + error.message);
         last = error;
         await link.finish();
         if (claimed) await device.releaseInterface(port.iface).catch(() => {});
@@ -449,7 +490,8 @@ async function withPrinter(device, catalog, action, onProgress = () => {}) {
   } finally {
     if (device.opened) await device.close().catch(() => {});
   }
-  throw new Error("Falha na comunicação USB. " + failures.join(" • "), { cause: last });
+  const Failure = accessed && !(last instanceof UsbAccessError) ? Error : UsbAccessError;
+  throw new Failure("Falha na comunicação USB. " + failures.join(" • "), { cause: last });
 }
 
 export class BrowserEpson {
@@ -465,7 +507,41 @@ export class BrowserEpson {
     return this.usb.requestDevice({ filters: [{ vendorId: VENDOR }] });
   }
 
-  async read(device, onProgress = () => {}) {
+  async readUntilConnected(selected, { signal, onRetry, onProgress }) {
+    let device = selected;
+    let attempt = 1;
+    for (;;) {
+      signal.throwIfAborted();
+      let message = "Impressora desconectada. Reconecte o cabo USB da mesma Epson.";
+      if (device) {
+        try {
+          const reading = await this.read(device, onProgress, signal);
+          signal.throwIfAborted();
+          return { device, reading };
+        } catch (error) {
+          signal.throwIfAborted();
+          const disconnected = [error, error.cause].some(reason =>
+            reason?.name === "NetworkError" || reason?.name === "NotFoundError");
+          if (!(error instanceof UsbAccessError) && !disconnected) throw error;
+          message = error.message;
+        }
+      }
+      const seconds = 2 ** Math.min(attempt - 1, 3);
+      onRetry({ attempt, seconds, message });
+      await waitForRetry(this.usb, selected, seconds, signal);
+      signal.throwIfAborted();
+      const devices = await this.usb.getDevices();
+      signal.throwIfAborted();
+      const matches = devices.filter(candidate => samePrinter(selected, candidate));
+      if (matches.length > 1 || (!matches.length && !selected.serialNumber)) {
+        throw new Error("Selecione a impressora novamente para confirmar qual Epson usar.");
+      }
+      device = matches[0];
+      attempt++;
+    }
+  }
+
+  async read(device, onProgress = () => {}, signal) {
     this.#pending = null;
     const result = await withPrinter(device, this.catalog, async (printer) => {
       if (printer.usbOnly) return printer;
@@ -477,10 +553,11 @@ export class BrowserEpson {
       } catch (error) {
         pagesError = error instanceof Error ? error.message : String(error);
       }
+      signal?.throwIfAborted();
       const challenge = crypto.randomUUID();
       this.#pending = { challenge, device, cells, identity: printer.identity, expires: performance.now() + RESET_TTL };
       return { model: printer.model, pads: printer.levels(cells), pages, pagesError, challenge };
-    }, onProgress);
+    }, onProgress, signal);
     if (!result.usbOnly && !result.pagesError) reportProgress(onProgress, 100, "Leitura concluída.");
     return result;
   }

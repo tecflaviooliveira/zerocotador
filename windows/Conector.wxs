@@ -1,0 +1,59 @@
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="Conector USB Epson" Language="1046" Version="1.0.0"
+           Manufacturer="ZeroCotador" UpgradeCode="FC13EFDB-AF10-4955-A6AA-59D3E43B31E5">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" Platform="x64"/>
+    <MajorUpgrade DowngradeErrorMessage="Este instalador foi substituido por uma versao mais recente."/>
+    <MediaTemplate EmbedCab="yes"/>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="INSTALLDIR" Name="ZeroCotadorUSB">
+          <Component Id="Launcher" Guid="75368842-2921-4976-937D-DC19DC7B99BD" Win64="yes">
+            <File Id="LauncherExe" Source="dist\ConectorUSB.exe"/>
+            <File Source="models.json"/>
+            <File Source="LICENSE"/>
+            <File Source="LICENSE-epson-usb"/>
+            <RegistryValue Root="HKCU" Key="Software\Classes\epsonreset" Value="URL:Conector USB Epson" Type="string" KeyPath="yes"/>
+            <RegistryValue Root="HKCU" Key="Software\Classes\epsonreset" Name="URL Protocol" Value="" Type="string"/>
+            <RegistryValue Root="HKCU" Key="Software\Classes\epsonreset\shell\open\command"
+                           Type="string" Value="&quot;[#LauncherExe]&quot; &quot;%1&quot;"/>
+            <RemoveFolder Id="INSTALLDIR" On="uninstall"/>
+          </Component>
+          <Directory Id="PHPDIR" Name="runtime">
+            <Component Id="Runtime" Guid="8F9B2894-3488-43FC-9EEB-C607A3EFDF2D" Win64="yes">
+              <File Source="runtime\php.exe"/>
+              <File Source="runtime\php8.dll"/>
+              <File Source="runtime\license.txt"/>
+              <File Source="runtime\readme-redist-bins.txt"/>
+              <RegistryValue Root="HKCU" Key="Software\ZeroCotadorUSB" Name="PHP" Type="integer" Value="1" KeyPath="yes"/>
+              <RemoveFolder Id="PHPDIR" On="uninstall"/>
+            </Component>
+            <Directory Id="EXTDIR" Name="ext">
+              <Component Id="Extension" Guid="44438B00-67AD-4142-BE34-CD0DA5081B6A" Win64="yes">
+                <File Source="runtime\ext\php_ffi.dll"/>
+                <RegistryValue Root="HKCU" Key="Software\ZeroCotadorUSB" Name="FFI" Type="integer" Value="1" KeyPath="yes"/>
+                <RemoveFolder Id="EXTDIR" On="uninstall"/>
+              </Component>
+            </Directory>
+          </Directory>
+          <Directory Id="BRIDGEDIR" Name="conector">
+            <Component Id="Bridge" Guid="479B23F0-B013-4AFD-8509-4679B4844C8C" Win64="yes">
+              <File Source="conector\router.php"/>
+              <File Source="conector\Bridge.php"/>
+              <File Source="conector\Epson.php"/>
+              <File Source="conector\Usb.php"/>
+              <File Source="conector\D4.php"/>
+              <RegistryValue Root="HKCU" Key="Software\ZeroCotadorUSB" Name="Bridge" Type="integer" Value="1" KeyPath="yes"/>
+              <RemoveFolder Id="BRIDGEDIR" On="uninstall"/>
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="Main" Title="Conector USB" Level="1">
+      <ComponentRef Id="Launcher"/>
+      <ComponentRef Id="Runtime"/>
+      <ComponentRef Id="Extension"/>
+      <ComponentRef Id="Bridge"/>
+    </Feature>
+  </Product>
+</Wix>

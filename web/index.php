@@ -51,11 +51,18 @@ foreach ($names as $name) {
     $items .= '<li>' . htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</li>';
 }
 
-echo strtr(file_get_contents($template), [
+$panel = file_get_contents($template);
+if (is_file(__DIR__ . '/ConectorUSB.msi')) {
+    $panel = strtr($panel, [
+        'id="installer-download" hidden' => 'id="installer-download"',
+        'id="installer-required"' => 'id="installer-required" hidden',
+    ]);
+}
+echo strtr($panel, [
     'Epson Reset Local' => 'Epson Reset Online',
     'Painel local de manutenção' => 'Painel online de manutenção',
     'name="epson-mode" content="local"' => 'name="epson-mode" content="webusb"',
-    'src="./app.js"' => 'src="./app.js?v=webusb-windows-1"',
+    'src="./app.js"' => 'src="./app.js?v=windows-launch-1"',
     'href="./app.css"' => 'href="./app.css?v=webusb-reset-pulse-2"',
     'Verificando serviço local' => 'Aguardando impressora',
     'Windows · USBPRINT' => 'USB pelo navegador',

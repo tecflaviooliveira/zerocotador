@@ -191,3 +191,82 @@ test("L455 reads with WebUSB using only the printer interface", async () => {
   assert.deepEqual(claimed, [1]);
   assert.deepEqual(device.writes, []);
 });
+
+function retrySetup() {
+  const usb = new EventTarget();
+  const device = new SimulatedDevice("L455");
+  device.productId = 0x08c2;
+  device.serialNumber = "selected";
+  usb.getDevices = async () => [device];
+  const controller = new BrowserEpson(usb, catalog);
+  const stop = new AbortController();
+  return { usb, device, controller, stop };
+}
+
+test("a busy L455 is closed and reopened before reading, with no automatic reset", async () => {
+  const { device, controller, stop } = retrySetup();
+  let claims = 0;
+  device.claimInterface = async iface => {
+    assert.equal(iface, 1);
+    if (++claims !== 2) throw new DOMException("Unable to claim interface", "NetworkError");
+  };
+  const { reading } = await controller.readUntilConnected(device, {
+    signal: stop.signal,
+    onRetry({ attempt, seconds }) {
+      assert.equal(attempt, 1);
+      assert.equal(seconds, 1);
+      assert.equal(device.opened, false);
+    },
+  });
+  assert.equal(reading.model, "L455");
+  assert.equal(claims, 2);
+  assert.deepEqual(device.writes, []);
+  await assert.rejects(controller.reset(device, { challenge: reading.challenge, maintenanceDone: true }),
+    /acesso indisponível/);
+  assert.equal(claims, 3);
+  assert.deepEqual(device.writes, []);
+});
+
+test("reconnection matches the selected serial and skips a second L455", async () => {
+  const { usb, device, controller, stop } = retrySetup();
+  const other = retrySetup().device;
+  other.serialNumber = "other";
+  let otherOpens = 0;
+  other.open = async () => { otherOpens++; };
+  const reconnected = retrySetup().device;
+  device.open = async () => { throw new DOMException("Disconnected", "NotFoundError"); };
+  let attached = [other];
+  usb.getDevices = async () => attached;
+  const delays = [];
+  const result = await controller.readUntilConnected(device, {
+    signal: stop.signal,
+    onRetry({ attempt, seconds }) {
+      delays.push(seconds);
+      if (attempt === 5) attached = [other, reconnected];
+      if (attempt > 5) assert.fail("unexpected extra retry");
+      queueMicrotask(() => usb.dispatchEvent(Object.assign(new Event("connect"), { device: reconnected })));
+    },
+  });
+  assert.deepEqual(delays, [1, 2, 4, 8, 8]);
+  assert.equal(otherOpens, 0);
+  assert.equal(result.device, reconnected);
+  assert.equal(result.reading.model, "L455");
+  assert.deepEqual(reconnected.writes, []);
+});
+
+test("stopping a retry or revoking permission ends USB access", async () => {
+  const { device, controller, stop } = retrySetup();
+  device.claimInterface = async () => { throw new Error("Unable to claim interface"); };
+  await assert.rejects(controller.readUntilConnected(device, {
+    signal: stop.signal,
+    onRetry: () => queueMicrotask(() => stop.abort()),
+  }), { name: "AbortError" });
+  assert.equal(device.opened, false);
+  device.claimInterface = async () => { throw new DOMException("Blocked", "SecurityError"); };
+  await assert.rejects(controller.readUntilConnected(device, {
+    signal: new AbortController().signal,
+    onRetry: () => assert.fail("permission errors must stop retries"),
+  }), { name: "SecurityError" });
+  assert.equal(device.opened, false);
+  assert.deepEqual(device.writes, []);
+});
