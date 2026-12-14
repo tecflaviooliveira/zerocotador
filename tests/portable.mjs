@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import vm from "node:vm";
 import {readFileSync} from "node:fs";
 
-const app = readFileSync(new URL("../web/app.js", import.meta.url), "utf8");
+const app = readFileSync(new URL("../conector/app.js", import.meta.url), "utf8");
 for (const running of [true, false]) {
   test("Windows após falha em device.open, conector ativo = " + running, async () => {
     const elements = {};

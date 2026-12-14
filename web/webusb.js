@@ -33,6 +33,13 @@ function reportProgress(callback, percent, detail) {
   }
 }
 
+// EPSON Utility interfaces observed alongside USBPRINT on Windows.
+// These are routing hints only. D4 must still confirm identity and EEPROM access.
+const utilityInterfaces = new Map([
+  [0x1121, 3], [0x1122, 2], [0x112a, 3], [0x1135, 2], [0x1143, 2],
+  [0x116e, 2], [0x1185, 2], [0x118a, 2], [0x118b, 2],
+]);
+
 function candidates(configuration) {
   const result = [];
   for (const iface of configuration.interfaces) {
@@ -373,10 +380,13 @@ async function withPrinter(device, catalog, action, onProgress = () => {}) {
       await device.selectConfiguration(configuration.configurationValue);
     }
     let ports = candidates(device.configuration);
-    // L3250: EPSON Utility is interface 2. Interface 0 belongs to the scanner.
-    if (device.productId === 0x118a) {
-      ports.sort((a, b) => Number(b.iface === 2) - Number(a.iface === 2));
-      if (ports[0]?.iface === 2) ports = ports.filter(port => port.iface !== 0);
+    // L455: interface 0 is the scanner and 2 is mass storage.
+    if (device.productId === 0x08c2) ports = ports.filter(port => port.iface === 1);
+    const utility = utilityInterfaces.get(device.productId);
+    if (utility !== undefined) {
+      // Interface zero is reserved for the scanner on these composite devices.
+      ports = ports.filter(port => port.iface !== 0);
+      ports.sort((a, b) => Number(b.iface === utility) - Number(a.iface === utility));
     }
     if (!ports.length) throw new Error("A Epson não expôs uma interface USB compatível.");
     for (const [index, port] of ports.entries()) {

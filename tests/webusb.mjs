@@ -172,3 +172,51 @@ test("USB identification for the requested Epson models", async () => {
     assert.equal(device.opened, false);
   }
 });
+
+test("EPSON Utility takes priority over USBPRINT and scanner", async () => {
+  for (const [pid, utility, model] of [[0x1121, 3, "L495"], [0x118b, 2, "L4260"], [0x118a, 2, "L3250"]]) {
+    const { device, controller } = setup(model);
+    device.productId = pid;
+    const config = device.configurations[0];
+    const base = config.interfaces[0];
+    config.interfaces = [0, 1, utility].map(interfaceNumber => ({ ...base, interfaceNumber }));
+    const attempts = [];
+    device.claimInterface = async n => { attempts.push(n); };
+    const reading = await controller.read(device);
+    assert.equal(reading.model, model);
+    assert.deepEqual(attempts, [utility]);
+    assert.deepEqual(device.writes, []);
+  }
+});
+
+test("Blocked utility skips scanner and tries remaining printer interface", async () => {
+  const { device, controller } = setup("L3250");
+  device.productId = 0x118a;
+  const config = device.configurations[0];
+  const base = config.interfaces[0];
+  config.interfaces = [0, 1, 2].map(interfaceNumber => ({ ...base, interfaceNumber }));
+  const attempts = [];
+  device.claimInterface = async n => {
+    attempts.push(n);
+    if (n !== 1) throw Error("Unable to claim interface");
+  };
+  await controller.read(device);
+  assert.deepEqual(attempts, [2, 1]);
+  assert.deepEqual(device.writes, []);
+});
+
+test("L455 only tries USBPRINT and leaves the scanner and storage alone", async () => {
+  const { device, controller } = setup("L455");
+  device.productId = 0x08c2;
+  const config = device.configurations[0];
+  const base = config.interfaces[0];
+  config.interfaces = [0, 1, 2].map(interfaceNumber => ({ ...base, interfaceNumber }));
+  const attempts = [];
+  device.claimInterface = async n => {
+    attempts.push(n);
+    throw Error("Unable to claim interface");
+  };
+  await assert.rejects(controller.read(device), /WebUSB/);
+  assert.deepEqual(attempts, [1]);
+  assert.deepEqual(device.writes, []);
+});

@@ -20,8 +20,8 @@ try {
     if ($LASTEXITCODE) { throw 'Falha ao compilar' }
     $test = Start-Process -FilePath "$PWD\dist\ConectorUSB.exe" -ArgumentList '--test' -WindowStyle Hidden -Wait -PassThru
     if ($test.ExitCode) { throw "Falha no teste do conector ($($test.ExitCode)). Verifique a porta 8766." }
-    Copy-Item dist/ConectorUSB.exe web/ConectorUSB.exe
-    Get-FileHash web/ConectorUSB.exe
+    Copy-Item dist/ConectorUSB.exe windows/ConectorUSB.exe
+    Get-FileHash windows/ConectorUSB.exe
 } finally {
     Pop-Location
 }

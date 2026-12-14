@@ -153,7 +153,7 @@ function serveBridge(string $address, string $state, string $accessToken, string
         if (isset($assets[$path])) {
             [$file, $type] = $assets[$path];
             header("Content-Type: $type; charset=utf-8");
-            readfile(dirname(__DIR__) . '/web/' . $file);
+            readfile($file === 'app.js' ? __DIR__ . '/app.js' : dirname(__DIR__) . '/web/' . $file);
             return;
         }
     }

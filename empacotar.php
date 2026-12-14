@@ -41,10 +41,10 @@ if (isset($argv[1])) {
         foreach (['Iniciar.cmd', 'Iniciar-Conector.cmd', 'README.md', 'LICENSE', 'LICENSE-epson-usb', 'models.json'] as $file) {
             $zip->addFile("$root/$file", $file);
         }
-        foreach (['Usb.php', 'D4.php', 'Epson.php', 'Bridge.php', 'router.php', 'iniciar.php'] as $file) {
+        foreach (['Usb.php', 'D4.php', 'Epson.php', 'Bridge.php', 'router.php', 'iniciar.php', 'app.js'] as $file) {
             $zip->addFile("$root/conector/$file", "conector/$file");
         }
-        foreach ($assets as $file) {
+        foreach (['app.css', 'painel.html'] as $file) {
             $zip->addFile("$root/web/$file", "web/$file");
         }
         foreach ($phpRuntime as $file) {
@@ -54,7 +54,6 @@ if (isset($argv[1])) {
 }
 
 makeZip("$dist/Painel-Epson-PHP.zip", static function (PharData $zip) use ($root, $assets): void {
-    $zip->addFile("$root/web/ConectorUSB.exe", 'ConectorUSB.exe');
     foreach (['index.php', 'webusb.js', ...$assets] as $file) {
         $zip->addFile("$root/web/$file", $file);
     }
