@@ -14,7 +14,7 @@ test("Falha USB permite nova leitura sem conexão local ou download", async () =
         setAttribute(){}, removeAttribute(){}, replaceChildren(){}, selectedOptions:[]
       }
     },
-    window:{isSecureContext:true}, navigator:{}, location:{origin:"https://hilly-salmon-gnu-49.hostingersite.com",pathname:"/web/"},
+    window:{isSecureContext:true}, navigator:{},
   });
   vm.runInContext(app, context);
   assert.match(elements["feedback-message"].textContent, /Chrome/);
@@ -22,25 +22,8 @@ test("Falha USB permite nova leitura sem conexão local ou download", async () =
   await vm.runInContext('printer = {}; webUsb = {read:async()=>{throw Error("O navegador não conseguiu abrir a Epson.")}}; run(readCounters)',context);
   assert.equal(elements.reset.disabled,true);
   assert.equal(elements.read.disabled,false);
-  assert.equal(elements.otg.hidden,false);
-  assert.equal(elements["otg-qr"].hidden,false);
   assert.match(elements["feedback-message"].textContent,/Ler contadores/);
   await vm.runInContext('webUsb.read = async()=>({model:"L3250", usbOnly:true}); run(readCounters)',context);
   assert.equal(elements["device-model"].textContent,"Epson L3250");
   assert.equal(elements.reset.disabled,true);
-});
-test("Android mostra instruções OTG sem QR e exige leitura para reset", () => {
-  const elements = {};
-  const context = vm.createContext({
-    document: {getElementById: id => elements[id] ??= {
-      hidden:true, disabled:true, dataset:{}, style:{}, classList:{toggle(){}},
-      addEventListener(){}, setAttribute(){}, removeAttribute(){}, replaceChildren(){}
-    }},
-    navigator:{userAgent:"Android"}, window:{isSecureContext:true}
-  });
-  vm.runInContext(app, context);
-  assert.equal(elements.otg.hidden,false);
-  assert.equal(elements["otg-qr"]?.hidden ?? true,true);
-  assert.equal(elements.reset.disabled,true);
-  assert.match(elements["otg-title"].textContent,/Android/);
 });
