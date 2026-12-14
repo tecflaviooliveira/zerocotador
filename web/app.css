@@ -144,3 +144,9 @@ dialog::backdrop { background: #0d2238ae; }
   .nav-link { font-size: .8125rem; }
   .panel-header { flex-wrap: wrap; }
 }
+
+.otg { display:flex; align-items:center; gap:20px; margin-top:18px; padding:20px; background:white; border:1px solid #bfd4ec; border-radius:12px; line-height:1.5; }
+.otg p { margin:6px 0 0; }
+.otg ol { margin:10px 0; padding-left:22px; }
+.otg li + li { margin-top:5px; }
+@media (max-width:650px) { .otg { flex-direction:column; padding:16px; } }

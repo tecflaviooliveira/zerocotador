@@ -370,7 +370,7 @@ async function withPrinter(device, catalog, action, onProgress = () => {}) {
     try {
       await device.open();
     } catch (error) {
-      throw new Error("O navegador não conseguiu abrir a Epson. Confira a conexão e a disponibilidade da interface USB no Windows.",
+      throw new Error("O navegador não conseguiu abrir a Epson. Confira a conexão e a disponibilidade da interface USB no dispositivo.",
         { cause: error });
     }
     if (!device.configuration) {

@@ -8,6 +8,20 @@ let busy = false;
 let deviceCount = 0;
 let webUsb;
 let printer;
+
+const android = /Android/i.test(navigator.userAgent);
+function showUsbHelp() {
+  $("otg").hidden = false;
+  if (android) {
+    $("otg-title").textContent = "Conectar pelo Android";
+    $("otg-open").hidden = true;
+  } else if (location.origin === "https://hilly-salmon-gnu-49.hostingersite.com" &&
+      /^\/web\/(index\.php)?$/.test(location.pathname)) {
+    $("otg-qr").hidden = false;
+    $("otg-open").textContent = "Leia o QR Code e abra o painel no Chrome do celular.";
+  }
+}
+
 function enableControls() {
   $("scan").disabled = busy || !webUsb;
   $("devices").disabled = busy;
@@ -89,7 +103,8 @@ function chooseUsb() {
       printer = await webUsb.choose();
     } catch (error) {
       if (error.name === "NotFoundError") {
-        notice("Nenhuma Epson foi selecionada. Confira o cabo e a disponibilidade da interface USB no Windows.");
+        showUsbHelp();
+        notice("Nenhuma Epson foi selecionada. Confira o cabo e a disponibilidade da interface USB no dispositivo.");
         return;
       }
       throw new Error("O navegador recusou a seleção USB. Confira as permissões USB nas configurações do site.");
@@ -102,11 +117,13 @@ function chooseUsb() {
 
 async function prepareWebUsb() {
   showDevices([]);
+  if (android) showUsbHelp();
   if (!window.isSecureContext) {
     notice("Abra o painel pelo endereço HTTPS para usar a USB.", "error");
     return;
   }
   if (!navigator.usb?.requestDevice) {
+    if (!android) showUsbHelp();
     notice("Use Chrome ou Edge atualizado, em uma janela do navegador com acesso WebUSB.", "error");
     return;
   }
@@ -114,7 +131,7 @@ async function prepareWebUsb() {
     const configUrl = new URL("./index.php", location.href);
     configUrl.searchParams.set("dados", "webusb");
     const [{ BrowserEpson }, response] = await Promise.all([
-      import("./webusb.js?v=utility-3"), fetch(configUrl),
+      import("./webusb.js?v=utility-4"), fetch(configUrl),
     ]);
     if (!response.ok) throw new Error("Catálogo indisponível.");
     webUsb = new BrowserEpson(navigator.usb, await response.json());
@@ -207,9 +224,11 @@ async function readCounters() {
     });
     if (selected !== printer) return;
     report = data;
+    $("otg").hidden = true;
   } catch (error) {
     if (selected !== printer) return;
     if (!/não conseguiu abrir a Epson|interface USB compatível|Falha na comunicação USB|claim interface/i.test(error.message)) throw error;
+    showUsbHelp();
     notice(error.message + " Feche outros programas e abas que usam a Epson, aguarde o fim das impressões e clique em Ler contadores. Se o sistema bloquear todas as interfaces USB compatíveis, o reset pelo site ficará indisponível.", "error");
     return;
   }

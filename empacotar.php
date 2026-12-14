@@ -54,7 +54,7 @@ if (isset($argv[1])) {
 }
 
 makeZip("$dist/Painel-Epson-PHP.zip", static function (PharData $zip) use ($root, $assets): void {
-    foreach (['index.php', 'webusb.js', ...$assets] as $file) {
+    foreach (['index.php', 'webusb.js', 'android.svg', ...$assets] as $file) {
         $zip->addFile("$root/web/$file", $file);
     }
     foreach (['LICENSE', 'LICENSE-epson-usb'] as $file) {
